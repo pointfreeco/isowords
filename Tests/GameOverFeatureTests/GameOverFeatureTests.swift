@@ -64,15 +64,15 @@ class GameOverFeatureTests: XCTestCase {
       }
 
       let task = await store.send(.task)
-      await store.receive(\.delayedOnAppear) {
-        $0.isViewEnabled = true
-      }
       await store.receive(\.submitGameResponse.success) {
         $0.summary = .leaderboard([
           .lastDay: .init(outOf: 100, rank: 1),
           .lastWeek: .init(outOf: 1000, rank: 10),
           .allTime: .init(outOf: 10000, rank: 100),
         ])
+      }
+      await store.receive(\.delayedOnAppear) {
+        $0.isViewEnabled = true
       }
       await task.cancel()
     }
@@ -233,8 +233,8 @@ class GameOverFeatureTests: XCTestCase {
       }
 
       let task = await store.send(.task)
-      await store.receive(\.delayedOnAppear) { $0.isViewEnabled = true }
       await store.receive(\.submitGameResponse.success.turnBased)
+      await store.receive(\.delayedOnAppear) { $0.isViewEnabled = true }
       await task.cancel()
     }
   }
