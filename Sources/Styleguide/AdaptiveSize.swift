@@ -22,13 +22,15 @@ public enum AdaptiveSize {
 }
 
 extension EnvironmentValues {
+  @MainActor
   public var adaptiveSize: AdaptiveSize {
     get { self[AdaptiveSizeKey.self] }
     set { self[AdaptiveSizeKey.self] = newValue }
   }
 }
 
-private struct AdaptiveSizeKey: EnvironmentKey {
+private struct AdaptiveSizeKey: @MainActor EnvironmentKey {
+  @MainActor
   static var defaultValue: AdaptiveSize {
     switch UIScreen.main.bounds.width {
     case ..<375:
