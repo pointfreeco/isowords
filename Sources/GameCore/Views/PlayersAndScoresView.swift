@@ -28,23 +28,11 @@ struct PlayersAndScoresView: View {
         score: store.opponentScore
       )
     }
-    .onAppear {
-      store.opponent?.rawValue?.loadPhoto(for: .small) { image, _ in
-        self.opponentImage = image
-      }
-      store.you?.rawValue?.loadPhoto(for: .small) { image, _ in
-        self.yourImage = image
-      }
+    .task(id: store.opponent) {
+      self.opponentImage = try? await store.opponent?.rawValue?.loadPhoto(for: .small)
     }
-    .onChange(of: store.opponent) { _, player in
-      player?.rawValue?.loadPhoto(for: .small) { image, _ in
-        self.opponentImage = image
-      }
-    }
-    .onChange(of: store.you) { _, player in
-      player?.rawValue?.loadPhoto(for: .small) { image, _ in
-        self.yourImage = image
-      }
+    .task(id: store.you) {
+      self.yourImage = try? await store.you?.rawValue?.loadPhoto(for: .small)
     }
   }
 }
