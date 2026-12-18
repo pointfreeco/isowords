@@ -52,25 +52,32 @@ class OnboardingFeatureTests: XCTestCase {
     }
 
     // Find and submit "GAME"
-    await store.send(.game(.tap(.began, .init(index: .init(x: .one, y: .two, z: .two), side: .left)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .one, y: .two, z: .two), side: .left))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .one, y: .two, z: .two), side: .left)
       $0.game.selectedWord.append(.init(index: .init(x: .one, y: .two, z: .two), side: .left))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .two, z: .two), side: .left)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .two, z: .two), side: .left))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .two, z: .two), side: .left)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .two, z: .two), side: .left))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .two, z: .two), side: .right)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .two, z: .two), side: .right))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .two, z: .two), side: .right)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .two, z: .two), side: .right))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .two, z: .one), side: .right)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .two, z: .one), side: .right))))
+    await store.receive(\.game.tap) {
       $0.step = .step5_SubmitGame
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .two, z: .one), side: .right)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .two, z: .one), side: .right))
       $0.game.selectedWordIsValid = true
     }
-    await store.send(.game(.submitButtonTapped(reaction: nil))) {
+    await store.send(.submitButtonTapped) {
+      $0.step = .step6_Congrats
+    }
+    await store.receive(\.game.submitButtonTapped) {
       $0.game.cubes.1.2.2.left.useCount += 1
       $0.game.cubes.2.2.2.left.useCount += 1
       $0.game.cubes.2.2.2.right.useCount += 1
@@ -91,7 +98,6 @@ class OnboardingFeatureTests: XCTestCase {
       )
       $0.game.selectedWord = []
       $0.game.selectedWordIsValid = false
-      $0.step = .step6_Congrats
     }
 
     // Wait a moment to automatically go to the next step
@@ -105,28 +111,36 @@ class OnboardingFeatureTests: XCTestCase {
     }
 
     // Find and submit the word "CUBES"
-    await store.send(.game(.tap(.began, .init(index: .init(x: .one, y: .two, z: .two), side: .top)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .one, y: .two, z: .two), side: .top))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .one, y: .two, z: .two), side: .top)
       $0.game.selectedWord.append(.init(index: .init(x: .one, y: .two, z: .two), side: .top))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .one, y: .two, z: .one), side: .top)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .one, y: .two, z: .one), side: .top))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .one, y: .two, z: .one), side: .top)
       $0.game.selectedWord.append(.init(index: .init(x: .one, y: .two, z: .one), side: .top))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .two, z: .two), side: .top)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .two, z: .two), side: .top))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .two, z: .two), side: .top)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .two, z: .two), side: .top))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .two, z: .one), side: .right)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .two, z: .one), side: .right))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .two, z: .one), side: .right)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .two, z: .one), side: .right))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .two, z: .one), side: .top)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .two, z: .one), side: .top))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .two, z: .one), side: .top)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .two, z: .one), side: .top))
       $0.game.selectedWordIsValid = true
     }
-    await store.send(.game(.submitButtonTapped(reaction: nil))) {
+    await store.send(.submitButtonTapped) {
+      $0.step = .step9_Congrats
+    }
+    await store.receive(\.game.submitButtonTapped) {
       $0.game.cubes.1.2.2.top.useCount += 1
       $0.game.cubes.1.2.1.top.useCount += 1
       $0.game.cubes.2.2.2.top.useCount += 1
@@ -149,7 +163,6 @@ class OnboardingFeatureTests: XCTestCase {
       )
       $0.game.selectedWord = []
       $0.game.selectedWordIsValid = false
-      $0.step = .step9_Congrats
     }
 
     // Wait a moment to automatically go to the next step
@@ -163,34 +176,43 @@ class OnboardingFeatureTests: XCTestCase {
     }
 
     // Find and submit the word "REMOVE"
-    await store.send(.game(.tap(.began, .init(index: .init(x: .one, y: .one, z: .two), side: .left)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .one, y: .one, z: .two), side: .left))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .one, y: .one, z: .two), side: .left)
       $0.game.selectedWord.append(.init(index: .init(x: .one, y: .one, z: .two), side: .left))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .one, z: .two), side: .left)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .one, z: .two), side: .left))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .one, z: .two), side: .left)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .one, z: .two), side: .left))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .two, z: .two), side: .right)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .two, z: .two), side: .right))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .two, z: .two), side: .right)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .two, z: .two), side: .right))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .one, z: .two), side: .right)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .one, z: .two), side: .right))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .one, z: .two), side: .right)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .one, z: .two), side: .right))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .one, z: .one), side: .right)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .one, z: .one), side: .right))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .one, z: .one), side: .right)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .one, z: .one), side: .right))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .two, z: .one), side: .right)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .two, z: .one), side: .right))))
+    await store.receive(\.game.tap) {
       $0.game.cubeStartedShakingAt = store.dependencies.mainRunLoop.now.date
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .two, z: .one), side: .right)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .two, z: .one), side: .right))
       $0.game.selectedWordIsValid = true
       $0.step = .step12_CubeIsShaking
     }
-    await store.send(.game(.submitButtonTapped(reaction: nil))) {
+    await store.send(.submitButtonTapped) {
+      $0.step = .step13_Congrats
+    }
+    await store.receive(\.game.submitButtonTapped) {
       $0.game.cubeStartedShakingAt = nil
       $0.game.cubes.1.1.2.left.useCount += 1
       $0.game.cubes.2.1.2.left.useCount += 1
@@ -216,7 +238,6 @@ class OnboardingFeatureTests: XCTestCase {
       )
       $0.game.selectedWord = []
       $0.game.selectedWordIsValid = false
-      $0.step = .step13_Congrats
     }
 
     await self.mainQueue.advance(by: .seconds(3))
@@ -232,24 +253,31 @@ class OnboardingFeatureTests: XCTestCase {
     }
 
     // Find the word "WORD"
-    await store.send(.game(.tap(.began, .init(index: .init(x: .zero, y: .zero, z: .two), side: .left)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .zero, y: .zero, z: .two), side: .left))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .zero, y: .zero, z: .two), side: .left)
       $0.game.selectedWord.append(.init(index: .init(x: .zero, y: .zero, z: .two), side: .left))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .one, y: .zero, z: .two), side: .left)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .one, y: .zero, z: .two), side: .left))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .one, y: .zero, z: .two), side: .left)
       $0.game.selectedWord.append(.init(index: .init(x: .one, y: .zero, z: .two), side: .left))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .zero, z: .two), side: .left)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .zero, z: .two), side: .left))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .zero, z: .two), side: .left)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .zero, z: .two), side: .left))
     }
-    await store.send(.game(.tap(.began, .init(index: .init(x: .two, y: .zero, z: .two), side: .right)))) {
+    await store.send(.cubeScene(.tap(.began, .init(index: .init(x: .two, y: .zero, z: .two), side: .right))))
+    await store.receive(\.game.tap) {
       $0.game.optimisticallySelectedFace = .init(index: .init(x: .two, y: .zero, z: .two), side: .right)
       $0.game.selectedWord.append(.init(index: .init(x: .two, y: .zero, z: .two), side: .right))
       $0.game.selectedWordIsValid = true
     }
-    await store.send(.game(.submitButtonTapped(reaction: nil))) {
+    await store.send(.submitButtonTapped) {
+      $0.step = .step17_Congrats
+    }
+    await store.receive(\.game.submitButtonTapped) {
       $0.game.cubes.0.0.2.left.useCount += 1
       $0.game.cubes.1.0.2.left.useCount += 1
       $0.game.cubes.2.0.2.left.useCount += 1
@@ -270,7 +298,6 @@ class OnboardingFeatureTests: XCTestCase {
       )
       $0.game.selectedWord = []
       $0.game.selectedWordIsValid = false
-      $0.step = .step17_Congrats
     }
 
     await self.mainQueue.advance(by: .seconds(2))
@@ -282,7 +309,9 @@ class OnboardingFeatureTests: XCTestCase {
       $0.step = .step19_DoubleTapToRemove
     }
 
-    await store.send(.game(.doubleTap(index: .init(x: .two, y: .two, z: .two))))
+    await store.send(.cubeScene(.doubleTap(index: .init(x: .two, y: .two, z: .two)))) {
+      $0.step = .step20_Congrats
+    }
     await store.receive(\.game.confirmRemoveCube) {
       $0.game.cubes.2.2.2.wasRemoved = true
       $0.game.moves.append(
@@ -294,7 +323,6 @@ class OnboardingFeatureTests: XCTestCase {
           type: .removedCube(.init(x: .two, y: .two, z: .two))
         )
       )
-      $0.step = .step20_Congrats
     }
 
     await self.mainQueue.advance(by: .seconds(2))

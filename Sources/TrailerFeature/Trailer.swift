@@ -55,7 +55,7 @@ public struct Trailer {
   public init() {}
 
   public var body: some ReducerOf<Self> {
-    Scope(state: \.game, action: \.game) {
+    Scope(\.game, action: \.game) {
       Game().transformDependency(\.self) {
         $0.apiClient = .noop
         $0.applicationClient = .noop
@@ -228,7 +228,7 @@ public struct TrailerView: View {
           if !store.game.selectedWordString.isEmpty {
             WordSubmitButton(
               store: store.scope(
-                state: \.game.wordSubmitButtonFeature,
+                \.game.wordSubmitButtonFeature,
                 action: \.game.wordSubmitButton
               )
             )
@@ -242,13 +242,13 @@ public struct TrailerView: View {
 
           WordListView(
             isLeftToRight: true,
-            store: store.scope(state: \.game, action: \.game)
+            store: store.scope(\.game, action: \.game)
           )
         }
         .adaptivePadding(.top, .grid(18))
         .adaptivePadding(.bottom, .grid(2))
 
-        CubeView(store: store.scope(state: \.cubeScene, action: \.game.cubeScene))
+        CubeView(store: store.scope(\.cubeScene, action: \.game.cubeScene))
           .adaptivePadding(
             self.deviceState.idiom == .pad ? .horizontal : [],
             .grid(30)

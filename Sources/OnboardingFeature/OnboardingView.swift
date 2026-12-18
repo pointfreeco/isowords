@@ -155,12 +155,14 @@ public struct Onboarding {
 
   public enum Action {
     case alert(PresentationAction<Alert>)
+    case cubeScene(CubeSceneView.ViewAction)
     case delayedNextStep
     case delegate(Delegate)
     case game(Game.Action)
     case getStartedButtonTapped
     case nextButtonTapped
     case skipButtonTapped
+    case submitButtonTapped
     case task
 
     @CasePathable
@@ -187,137 +189,131 @@ public struct Onboarding {
   public init() {}
 
   public var body: some ReducerOf<Self> {
-    Reduce { state, action in
-      switch action {
-      case .alert(.dismiss):
-        return .none
-
-      case .alert(.presented(.skipButtonTapped)):
-        state.step = State.Step.allCases.last!
-        return .run { _ in
-          await self.audioPlayer.play(.uiSfxTap)
-          Task.cancel(id: CancelID.delayedNextStep)
-        }
-
-      case .delayedNextStep:
-        state.step.next()
-        return .none
-
-      case .delegate(.getStarted):
-        return .run { _ in
-          await self.userDefaults.setHasShownFirstLaunchOnboarding(true)
-          await self.audioPlayer.stop(.onboardingBgMusic)
-          Task.cancel(id: CancelID.delayedNextStep)
-        }
-
-      case .game where state.step.isCongratsStep:
-        return .none
-
-      case .game(.submitButtonTapped):
-        switch state.step {
-        case .step5_SubmitGame where state.game.selectedWordString == "GAME",
-          .step8_FindCubes where state.game.selectedWordString == "CUBES",
-          .step12_CubeIsShaking where state.game.selectedWordString.isRemove,
-          .step16_FindAnyWord where self.dictionary.contains(state.game.selectedWordString, .en):
-
-          state.step.next()
-
-          return self.gameReducer.reduce(
-            into: &state,
-            action: .game(.submitButtonTapped(reaction: nil))
-          )
-
-        default:
-          state.game.selectedWord = []
+    CombineReducers {
+      Reduce { state, action in
+        switch action {
+        case .alert(.dismiss):
           return .none
-        }
 
-      case let .game(.confirmRemoveCube(index)):
-        state.step.next()
-        return self.gameReducer.reduce(into: &state, action: .game(.confirmRemoveCube(index)))
-
-      case let .game(.doubleTap(index: index)):
-        guard state.step == .some(.step19_DoubleTapToRemove)
-        else { return .none }
-        return .send(.game(.confirmRemoveCube(index)))
-
-      case let .game(.tap(gestureState, .some(indexedCubeFace))):
-        let index =
-          isVisible(step: state.step, index: indexedCubeFace.index, side: indexedCubeFace.side)
-          ? indexedCubeFace
-          : nil
-
-        return self.gameReducer.reduce(into: &state, action: .game(.tap(gestureState, index)))
-
-      case let .game(.pan(recognizerState, panData)):
-        if let indexedCubeFace = panData?.cubeFaceState,
-          !isVisible(step: state.step, index: indexedCubeFace.index, side: indexedCubeFace.side)
-        {
-          return .none
-        }
-        return self.gameReducer.reduce(into: &state, action: .game(.pan(recognizerState, panData)))
-
-      case .game:
-        return self.gameReducer.reduce(into: &state, action: action)
-
-      case .getStartedButtonTapped:
-        return .send(.delegate(.getStarted))
-
-      case .nextButtonTapped:
-        state.step.next()
-        return .run { _ in await self.audioPlayer.play(.uiSfxTap) }
-
-      case .skipButtonTapped:
-        guard !self.userDefaults.hasShownFirstLaunchOnboarding else {
-          return .run { send in
-            await send(.delegate(.getStarted), animation: .default)
+        case .alert(.presented(.skipButtonTapped)):
+          state.step = State.Step.allCases.last!
+          return .run { _ in
             await self.audioPlayer.play(.uiSfxTap)
+            Task.cancel(id: CancelID.delayedNextStep)
+          }
+
+        case .delayedNextStep:
+          state.step.next()
+          return .none
+
+        case .delegate(.getStarted):
+          return .run { _ in
+            await self.userDefaults.setHasShownFirstLaunchOnboarding(true)
+            await self.audioPlayer.stop(.onboardingBgMusic)
+            Task.cancel(id: CancelID.delayedNextStep)
+          }
+
+        case let .cubeScene(viewAction):
+          guard !state.step.isCongratsStep else { return .none }
+          switch viewAction {
+          case let .doubleTap(index: index):
+            guard state.step == .step19_DoubleTapToRemove else { return .none }
+            state.step.next()
+            return .send(.game(.confirmRemoveCube(index)))
+
+          case let .pan(recognizerState, panData):
+            if let indexedCubeFace = panData?.cubeFaceState,
+              !isVisible(step: state.step, index: indexedCubeFace.index, side: indexedCubeFace.side)
+            {
+              return .none
+            }
+            return .send(.game(.pan(recognizerState, panData)))
+
+          case let .tap(gestureState, indexedCubeFace):
+            let indexedCubeFace = indexedCubeFace.flatMap {
+              isVisible(step: state.step, index: $0.index, side: $0.side) ? $0 : nil
+            }
+            return .send(.game(.tap(gestureState, indexedCubeFace)))
+          }
+
+        case .game:
+          return .none
+
+        case .getStartedButtonTapped:
+          return .send(.delegate(.getStarted))
+
+        case .nextButtonTapped:
+          state.step.next()
+          return .run { _ in await self.audioPlayer.play(.uiSfxTap) }
+
+        case .skipButtonTapped:
+          guard !self.userDefaults.hasShownFirstLaunchOnboarding else {
+            return .run { send in
+              await send(.delegate(.getStarted), animation: .default)
+              await self.audioPlayer.play(.uiSfxTap)
+            }
+          }
+          state.alert = AlertState {
+            TextState("Skip tutorial?")
+          } actions: {
+            ButtonState(action: .send(.skipButtonTapped, animation: .default)) {
+              TextState("Yes, skip")
+            }
+            ButtonState(role: .cancel) {
+              TextState("No, resume")
+            }
+          } message: {
+            TextState(
+              """
+              Are you sure you want to skip the tutorial? It only takes about a minute to complete.
+
+              You can always view it again later in settings.
+              """
+            )
+          }
+          return .run { _ in await self.audioPlayer.play(.uiSfxTap) }
+
+        case .task:
+          let firstStepDelay: Int = {
+            switch state.presentationStyle {
+            case .demo, .firstLaunch:
+              return 4
+            case .help:
+              return 2
+            }
+          }()
+
+          return .run { [step = state.step, presentationStyle = state.presentationStyle] send in
+            await self.audioPlayer.load(AudioPlayerClient.Sound.allCases)
+            _ = try self.dictionary.load(.en)
+            await self.audioPlayer.play(
+              presentationStyle == .demo ? .timedGameBgLoop1 : .onboardingBgMusic
+            )
+
+            if step == State.Step.allCases[0] {
+              try await self.mainQueue.sleep(for: .seconds(firstStepDelay))
+              await send(.delayedNextStep, animation: .default)
+            }
+          }
+          .cancellable(id: CancelID.delayedNextStep)
+
+        case .submitButtonTapped:
+          guard !state.step.isCongratsStep else { return .none }
+          switch state.step {
+          case .step5_SubmitGame where state.game.selectedWordString == "GAME",
+            .step8_FindCubes where state.game.selectedWordString == "CUBES",
+            .step12_CubeIsShaking where state.game.selectedWordString.isRemove,
+            .step16_FindAnyWord where self.dictionary.contains(state.game.selectedWordString, .en):
+            state.step.next()
+            return .send(.game(.submitButtonTapped(reaction: nil)), animation: .default)
+
+          default:
+            state.game.selectedWord = []
+            return .none
           }
         }
-        state.alert = AlertState {
-          TextState("Skip tutorial?")
-        } actions: {
-          ButtonState(action: .send(.skipButtonTapped, animation: .default)) {
-            TextState("Yes, skip")
-          }
-          ButtonState(role: .cancel) {
-            TextState("No, resume")
-          }
-        } message: {
-          TextState(
-            """
-            Are you sure you want to skip the tutorial? It only takes about a minute to complete.
-
-            You can always view it again later in settings.
-            """
-          )
-        }
-        return .run { _ in await self.audioPlayer.play(.uiSfxTap) }
-
-      case .task:
-        let firstStepDelay: Int = {
-          switch state.presentationStyle {
-          case .demo, .firstLaunch:
-            return 4
-          case .help:
-            return 2
-          }
-        }()
-
-        return .run { [step = state.step, presentationStyle = state.presentationStyle] send in
-          await self.audioPlayer.load(AudioPlayerClient.Sound.allCases)
-          _ = try self.dictionary.load(.en)
-          await self.audioPlayer.play(
-            presentationStyle == .demo ? .timedGameBgLoop1 : .onboardingBgMusic
-          )
-
-          if step == State.Step.allCases[0] {
-            try await self.mainQueue.sleep(for: .seconds(firstStepDelay))
-            await send(.delayedNextStep, animation: .default)
-          }
-        }
-        .cancellable(id: CancelID.delayedNextStep)
       }
+      self.gameReducer
     }
     .ifLet(\.$alert, action: \.alert)
     .onChange(of: \.game.selectedWordString) { _, state in
@@ -373,7 +369,7 @@ public struct Onboarding {
     }
   }
 
-  var gameReducer: some ReducerOf<Self> {
+  private var gameReducer: some ReducerOf<Self> {
     Scope(\.game, action: \.game) {
       Game()
         .haptics(
@@ -397,7 +393,7 @@ public struct OnboardingView: View {
 
   public var body: some View {
     ZStack(alignment: .topTrailing) {
-      CubeView(store: store.scope(\.cubeScene, action: \.game.cubeScene))
+      CubeView(store: store.scope(\.cubeScene, action: \.cubeScene))
         .opacity(store.step.isFullscreen ? 0 : 1)
 
       OnboardingStepView(store: store)

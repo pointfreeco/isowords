@@ -207,7 +207,7 @@ struct OnboardingStepView: View {
             if store.isSubmitButtonVisible {
               Button {
                 withAnimation {
-                  _ = store.send(.game(.submitButtonTapped(reaction: nil)))
+                  _ = store.send(.submitButtonTapped)
                 }
               } label: {
                 Image(systemName: "hand.thumbsup")
