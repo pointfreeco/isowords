@@ -822,13 +822,11 @@ public struct GameOverView: View {
             .onAppear { self.containerWidth = geometry.size.width }
         }
       )
-      .onAppear {
-        store.you?.rawValue?.loadPhoto(for: .small) { image, _ in
-          self.yourImage = image
-        }
-        store.yourOpponent?.rawValue?.loadPhoto(for: .small) { image, _ in
-          self.yourOpponentImage = image
-        }
+      .task(id: store.you) {
+        self.yourImage = try? await store.you?.rawValue?.loadPhoto(for: .small)
+      }
+      .task(id: store.yourOpponent) {
+        self.yourOpponentImage = try? await store.yourOpponent?.rawValue?.loadPhoto(for: .small)
       }
     }
   }
