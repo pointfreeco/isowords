@@ -38,7 +38,7 @@ import struct Foundation.Data
 public struct GzipError: Swift.Error {
   // cf. http://www.zlib.net/manual.html
 
-  public enum Kind: Equatable {
+  public enum Kind: Equatable, Sendable {
     /// The stream structure was inconsistent.
     ///
     /// - underlying zlib error: `Z_STREAM_ERROR` (-2)
@@ -79,7 +79,7 @@ public struct GzipError: Swift.Error {
 
   internal init(code: Int32, msg: UnsafePointer<CChar>?) {
     self.message = {
-      guard let msg = msg, let message = String(validatingUTF8: msg) else {
+      guard let msg = msg, let message = String(validatingCString: msg) else {
         return "Unknown gzip error"
       }
       return message

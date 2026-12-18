@@ -4,6 +4,7 @@ import CubeCore
 import GameCore
 import OnboardingFeature
 import ServerConfig
+import SharedModels
 import StoreKit
 import SwiftUI
 import TcaHelpers

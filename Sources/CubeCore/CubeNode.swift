@@ -3,8 +3,7 @@ import SceneKit
 import SharedModels
 import SwiftUI
 
-@MainActor
-public class CubeNode: SCNNode {
+public final class CubeNode: SCNNode {
   public struct ViewState: Equatable {
     public var cubeShakeStartedAt: Date?
     public var index: LatticePoint
@@ -139,8 +138,9 @@ public class CubeNode: SCNNode {
         .scale(to: 0, duration: 0.1),
       ])
       action.timingMode = .easeOut
+      nonisolated(unsafe) let node = self
       self.runAction(action, forKey: self.removeAnimationActionKey) {
-        self.isHidden = true
+        node.isHidden = true
       }
     } else {
       self.isHidden = false
@@ -177,8 +177,9 @@ public class CubeNode: SCNNode {
 
     guard isCriticallySelected, let cubeShakeStartedAt = cubeShakeStartedAt else {
       self.removeAction(forKey: self.shakeAnimationActionKey)
+      nonisolated(unsafe) let node = self
       DispatchQueue.main.asyncAfter(deadline: .now() + shakeDuration) {
-        self.position = SCNVector3(
+        node.position = SCNVector3(
           CGFloat(index.x.rawValue - 1) / 3,
           CGFloat(index.y.rawValue - 1) / 3,
           CGFloat(index.z.rawValue - 1) / 3

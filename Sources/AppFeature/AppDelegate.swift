@@ -1,8 +1,13 @@
+import ApiClient
 import AudioPlayerClient
 import ComposableArchitecture
 import ComposableUserNotifications
 import Foundation
 import SettingsFeature
+import SharedModels
+import Tagged
+import UIKit
+import UserSettingsClient
 
 @Reducer
 public struct AppDelegateReducer: Sendable {

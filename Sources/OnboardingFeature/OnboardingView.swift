@@ -11,6 +11,7 @@ import Styleguide
 import SwiftUI
 import UIApplicationClient
 import UserDefaultsClient
+import UserSettingsClient
 
 @Reducer
 public struct Onboarding: Sendable {

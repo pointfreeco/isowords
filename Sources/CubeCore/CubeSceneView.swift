@@ -291,7 +291,7 @@ public class CubeSceneView: SCNView, UIGestureRecognizerDelegate {
     self.light.castsShadow = self.enableCubeShadow && !(self.viewState?.isOnLowPowerMode ?? false)
   }
 
-  deinit {
+  isolated deinit {
     self.stopMotionManager()
   }
 

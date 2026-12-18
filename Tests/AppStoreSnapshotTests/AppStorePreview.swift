@@ -1,4 +1,5 @@
 import SnapshotTesting
+import Styleguide
 import SwiftUI
 
 struct AppStorePreview<SnapshotContent, Description>: View

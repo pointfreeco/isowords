@@ -1,6 +1,7 @@
 import ClientModels
 import ComposableArchitecture
 import SharedModels
+import Styleguide
 import SwiftUI
 
 struct GameHeaderView: View {
