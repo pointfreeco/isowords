@@ -18,7 +18,7 @@ extension DependencyValues {
     self.apiClient.baseUrl = { URL(string: "http://localhost:9876")! }
     self.apiClient.currentPlayer = { .some(.init(appleReceipt: .mock, player: .blob)) }
     self.build.number = { 42 }
-    self.mainQueue = .immediate
+    self.continuousClock = .immediate
     self.fileClient.save = { @Sendable _, _ in }
     self.storeKit.fetchProducts = { _ in
       .init(invalidProductIdentifiers: [], products: [])
@@ -73,7 +73,7 @@ class SettingsFeatureTests: XCTestCase {
       $0.setUpDefaults()
       $0.applicationClient.alternateIconName = { nil }
       $0.fileClient.save = { @Sendable _, _ in }
-      $0.mainQueue = .immediate
+      $0.continuousClock = .immediate
       $0.serverConfig.config = { .init() }
       $0.userDefaults.boolForKey = { _ in false }
       $0.userNotifications.getNotificationSettings = {
@@ -118,7 +118,7 @@ class SettingsFeatureTests: XCTestCase {
       $0.setUpDefaults()
       $0.applicationClient.alternateIconName = { nil }
       $0.fileClient.save = { @Sendable _, _ in }
-      $0.mainQueue = .immediate
+      $0.continuousClock = .immediate
       $0.serverConfig.config = { .init() }
       $0.userDefaults.boolForKey = { _ in false }
       $0.userNotifications.getNotificationSettings = {
@@ -160,7 +160,7 @@ class SettingsFeatureTests: XCTestCase {
       $0.setUpDefaults()
       $0.applicationClient.alternateIconName = { nil }
       $0.fileClient.save = { @Sendable _, _ in }
-      $0.mainQueue = .immediate
+      $0.continuousClock = .immediate
       $0.serverConfig.config = { .init() }
       $0.userDefaults.boolForKey = { _ in false }
       $0.userNotifications.getNotificationSettings = {
@@ -206,7 +206,7 @@ class SettingsFeatureTests: XCTestCase {
         return true
       }
       $0.fileClient.save = { @Sendable _, _ in }
-      $0.mainQueue = .immediate
+      $0.continuousClock = .immediate
       $0.serverConfig.config = { .init() }
       $0.userDefaults.boolForKey = { _ in false }
       $0.userNotifications.getNotificationSettings = {
@@ -270,7 +270,7 @@ class SettingsFeatureTests: XCTestCase {
         )
         $0.applicationClient.alternateIconName = { nil }
         $0.fileClient.save = { @Sendable _, _ in }
-        $0.mainQueue = .immediate
+        $0.continuousClock = .immediate
         $0.serverConfig.config = { .init() }
         $0.userDefaults.boolForKey = { _ in false }
         $0.userNotifications.getNotificationSettings = {
@@ -413,7 +413,7 @@ class SettingsFeatureTests: XCTestCase {
       $0.applicationClient.setAlternateIconName = {
         overriddenIconName.setValue($0)
       }
-      $0.mainQueue = .immediate
+      $0.continuousClock = .immediate
       $0.serverConfig.config = { .init() }
       $0.userDefaults.boolForKey = { _ in false }
       $0.userNotifications.getNotificationSettings = {

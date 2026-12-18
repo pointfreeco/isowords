@@ -114,7 +114,7 @@ public struct Settings: Sendable {
   @Dependency(\.applicationClient) var applicationClient
   @Dependency(\.audioPlayer) var audioPlayer
   @Dependency(\.build) var build
-  @Dependency(\.mainQueue) var mainQueue
+  @Dependency(\.continuousClock) var clock
   @Dependency(\.remoteNotifications.register) var registerForRemoteNotifications
   @Dependency(\.serverConfig.config) var serverConfig
   @Dependency(\.storeKit) var storeKit
@@ -377,8 +377,10 @@ public struct Settings: Sendable {
             .originalPurchaseDate
           state.buildNumber = self.build.number()
           state.stats.isAnimationReduced = state.userSettings.enableReducedAnimation
-          state.userSettings.appIcon = self.applicationClient.alternateIconName()
-            .flatMap(AppIcon.init(rawValue:))
+          state.userSettings.appIcon = MainActor.assumeIsolated {
+            self.applicationClient.alternateIconName()
+          }
+          .flatMap(AppIcon.init(rawValue:))
           state.userSettings.sendDailyChallengeSummary =
             self.apiClient.currentPlayer()?.player.sendDailyChallengeSummary
             ?? state.userSettings.sendDailyChallengeSummary
@@ -455,7 +457,7 @@ public struct Settings: Sendable {
       enum CancelID { case saveDebounce }
 
       return .run { _ in
-        try await self.mainQueue.sleep(for: .seconds(0.5))
+        try await self.clock.sleep(for: .seconds(0.5))
         await self.userSettings.set(userSettings)
       }
       .cancellable(id: CancelID.saveDebounce, cancelInFlight: true)

@@ -6,7 +6,7 @@ extension UIApplicationClient: DependencyKey {
   public static let liveValue = Self(
     alternateIconName: { UIApplication.shared.alternateIconName },
     alternateIconNameAsync: { await UIApplication.shared.alternateIconName },
-    open: { @MainActor in await UIApplication.shared.open($0, options: $1) },
+    open: { await openURL($0, options: $1) },
     openSettingsURLString: { UIApplication.openSettingsURLString },
     setAlternateIconName: { @MainActor in try await UIApplication.shared.setAlternateIconName($0) },
     setUserInterfaceStyle: { userInterfaceStyle in
@@ -20,4 +20,12 @@ extension UIApplicationClient: DependencyKey {
     },
     supportsAlternateIconsAsync: { await UIApplication.shared.supportsAlternateIcons }
   )
+}
+
+@MainActor
+private func openURL(
+  _ url: URL,
+  options: sending [UIApplication.OpenExternalURLOptionsKey: Any]
+) async -> Bool {
+  await UIApplication.shared.open(url, options: options)
 }

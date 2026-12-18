@@ -173,13 +173,13 @@ class GameOverFeatureTests: XCTestCase {
       }
 
       let task = await store.send(.task)
-      await store.receive(\.delayedOnAppear) { $0.isViewEnabled = true }
       await store.receive(\.submitGameResponse.success) {
         $0.summary = .dailyChallenge(.init(outOf: 100, rank: 2, score: 1000, started: true))
       }
       await store.receive(\.dailyChallengeResponse.success) {
         $0.dailyChallenges = dailyChallengeResponses
       }
+      await store.receive(\.delayedOnAppear) { $0.isViewEnabled = true }
       await task.cancel()
     }
   }

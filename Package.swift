@@ -33,9 +33,8 @@ var package = Package(
       traits: ["ThrowingModify"]
     ),
     .package(
-      url: "https://github.com/pointfreeco/swift-composable-architecture",
-      branch: "main",
-      traits: ["ComposableArchitecture2Deprecations"]
+      path: "../swift-composable-architecture",
+      traits: ["ComposableArchitecture2Deprecations", "ReliableConcurrency"]
     ),
     .package(url: "https://github.com/pointfreeco/swift-custom-dump", from: "1.7.3"),
     .package(url: "https://github.com/pointfreeco/swift-dependencies", from: "1.17.2"),
@@ -1404,4 +1403,10 @@ package.targets.append(contentsOf: [
 ])
 for target in package.targets[serverTargetsStartIndex...] {
   target.swiftSettings = (target.swiftSettings ?? []) + [.swiftLanguageMode(.v5)]
+}
+
+for target in package.targets[..<serverTargetsStartIndex] where target.type != .system {
+  target.swiftSettings = (target.swiftSettings ?? []) + [
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault")
+  ]
 }

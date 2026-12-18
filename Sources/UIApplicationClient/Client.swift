@@ -4,9 +4,9 @@ import UIKit
 @DependencyClient
 public struct UIApplicationClient: Sendable {
   // TODO: Should these endpoints be merged and `@MainActor`? Should `Reducer` be `@MainActor`?
-  public var alternateIconName: @Sendable () -> String?
+  public var alternateIconName: @MainActor () -> String?
   public var alternateIconNameAsync: @Sendable () async -> String?
-  public var open: @Sendable (URL, [UIApplication.OpenExternalURLOptionsKey: Any]) async -> Bool = {
+  public var open: @Sendable (URL, sending [UIApplication.OpenExternalURLOptionsKey: Any]) async -> Bool = {
     _, _ in false
   }
   public var openSettingsURLString: @Sendable () async -> String = { "" }

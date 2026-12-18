@@ -1,5 +1,5 @@
 {
-  "originHash" : "bbee17637f9777d9f18419244721c31ae4b26613e7f2f2e490a17a6aa39b2df3",
+  "originHash" : "e84f477f7771f456fee2ed6d1bf8ab4de5fcb14db5f7bbaccbdfb614a84d5d99",
   "pins" : [
     {
       "identity" : "async-kit",
@@ -96,8 +96,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-clocks",
       "state" : {
-        "revision" : "82440fa0a8b1c381a6d1e8e0fc7bbba53ec63204",
-        "version" : "1.1.1"
+        "branch" : "clocks-2",
+        "revision" : "30e479b6161b46a9a9bc352d8860a0db4658894d"
       }
     },
     {
@@ -107,15 +107,6 @@
       "state" : {
         "revision" : "03cc312c2c933ed87abace34044a5dff7a3117c1",
         "version" : "1.5.0"
-      }
-    },
-    {
-      "identity" : "swift-composable-architecture",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/pointfreeco/swift-composable-architecture",
-      "state" : {
-        "branch" : "main",
-        "revision" : "499fef4d93b1e486b117c8648851bb5a27962b8a"
       }
     },
     {
@@ -150,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-dependencies",
       "state" : {
-        "revision" : "2f83b70a6fbf45795dd40ccaa907bad3c8d93fe1",
-        "version" : "1.17.2"
+        "branch" : "clocks-2",
+        "revision" : "313b1a00f5cb0889e1bc0b8dc0e6ab3fa5b20de7"
       }
     },
     {

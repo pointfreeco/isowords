@@ -13,7 +13,7 @@ fileprivate extension DependencyValues {
     self.apiClient.baseUrl = { URL(string: "http://localhost:9876")! }
     self.applicationClient.alternateIconName = { nil }
     self.build.number = { 42 }
-    self.mainQueue = .immediate
+    self.continuousClock = .immediate
     self.fileClient.save = { @Sendable _, _ in }
     self.userNotifications.getNotificationSettings = {
       (try? await Task.never()) ?? .init(authorizationStatus: .notDetermined)
@@ -122,12 +122,11 @@ class SettingsPurchaseTests: XCTestCase {
 
     await store.receive(\.paymentTransaction.updatedTransactions)
     await store.receive(\.paymentTransaction.removedTransactions)
-    await store.receive(\.paymentTransaction.restoreCompletedTransactionsFinished) {
-      $0.isRestoring = false
-    }
     await store.receive(\.currentPlayerRefreshed.success) {
       $0.fullGamePurchasedAt = .mock
+      $0.isRestoring = false
     }
+    await store.receive(\.paymentTransaction.restoreCompletedTransactionsFinished)
     await task.cancel()
   }
 
