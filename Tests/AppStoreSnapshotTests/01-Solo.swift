@@ -85,10 +85,8 @@ var gameplayAppStoreView: AnyView {
   }
   let view = GameView(
     content: CubeView(
-      store: Store<CubeSceneView.ViewState, CubeSceneView.ViewAction>(
-        initialState: CubeSceneView.ViewState(game: state)
-      ) {
-      }
+      state: { CubeSceneView.ViewState(game: state) },
+      send: { _ in }
     )
     .background(
       Blooms(blooms: blooms).ignoresSafeArea()

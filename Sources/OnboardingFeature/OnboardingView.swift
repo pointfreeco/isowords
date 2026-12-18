@@ -393,7 +393,7 @@ public struct OnboardingView: View {
 
   public var body: some View {
     ZStack(alignment: .topTrailing) {
-      CubeView(store: store.scope(\.cubeScene, action: \.cubeScene))
+      CubeView(store: store, state: \.cubeScene, action: \.cubeScene)
         .opacity(store.step.isFullscreen ? 0 : 1)
 
       OnboardingStepView(store: store)

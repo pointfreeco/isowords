@@ -258,7 +258,7 @@ public struct CubePreviewView: View {
             .adaptivePadding(.top, .grid(16))
         }
 
-        CubeView(store: self.store.scope(\.cubeScenePreview, action: \.cubeScene))
+        CubeView(store: self.store, state: \.cubeScenePreview, action: \.cubeScene)
           .task { await store.send(.task).finish() }
       }
       .background {

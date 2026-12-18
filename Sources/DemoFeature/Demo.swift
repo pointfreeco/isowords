@@ -145,7 +145,7 @@ public struct DemoView: View {
         if let store = store.scope(\.step.game, action: \.game) {
           GameWrapper(
             content: GameView(
-              content: CubeView(store: store.scope(\.cubeScene, action: \.cubeScene)),
+              content: CubeView(store: store, state: \.cubeScene, action: \.cubeScene),
               store: store
             ),
             isGameOver: self.store.isGameOver,

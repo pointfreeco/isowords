@@ -318,7 +318,7 @@ public struct AppView: View {
       case .some(.game):
         if let store = store.scope(\.destination?.game, action: \.destination.game) {
           GameView(
-            content: CubeView(store: store.scope(\.cubeScene, action: \.cubeScene)),
+            content: CubeView(store: store, state: \.cubeScene, action: \.cubeScene),
             store: store
           )
           .transition(.game)

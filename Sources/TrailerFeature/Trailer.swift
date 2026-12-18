@@ -248,7 +248,7 @@ public struct TrailerView: View {
         .adaptivePadding(.top, .grid(18))
         .adaptivePadding(.bottom, .grid(2))
 
-        CubeView(store: store.scope(\.cubeScene, action: \.game.cubeScene))
+        CubeView(store: store, state: \.cubeScene, action: \.game.cubeScene)
           .adaptivePadding(
             self.deviceState.idiom == .pad ? .horizontal : [],
             .grid(30)

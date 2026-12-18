@@ -67,10 +67,10 @@ struct NotificationsAuthAlertViewModifier: ViewModifier {
   @Binding var store: Store<NotificationsAuthAlert.State, NotificationsAuthAlert.Action>?
 
   func body(content: Content) -> some View {
-    let state = store?.withState { $0 }
+    let isPresented = store != nil
     content
       .overlay {
-        if state != nil {
+        if isPresented {
           Rectangle()
             .fill(Color.dailyChallenge.opacity(0.8))
             .ignoresSafeArea()
@@ -78,7 +78,7 @@ struct NotificationsAuthAlertViewModifier: ViewModifier {
         }
       }
       .overlay {
-        if state != nil {
+        if isPresented {
           ZStack(alignment: .topTrailing) {
             NotificationsAuthAlertView {
               store?.send(.turnOnNotificationsButtonTapped)

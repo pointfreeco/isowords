@@ -535,8 +535,8 @@ class CubeViewTests: XCTestCase {
     let cubes = try JSONDecoder().decode(Puzzle.self, from: Data(json.utf8))
 
     let view = CubeView(
-      store: Store<CubeSceneView.ViewState, CubeSceneView.ViewAction>(
-        initialState: .init(
+      state: {
+        CubeSceneView.ViewState(
           game: .init(
             cubes: cubes,
             gameContext: .solo,
@@ -545,8 +545,8 @@ class CubeViewTests: XCTestCase {
             gameStartTime: .mock
           )
         )
-      ) {
-      }
+      },
+      send: { _ in }
     )
 
     assertSnapshot(
