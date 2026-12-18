@@ -28,12 +28,22 @@ import UserSettingsClient
 public struct Game: Sendable {
   @Reducer
   public enum Destination {
+    @ReducerCaseIgnored
     case alert(AlertState<Alert>)
-    @ReducerCaseEphemeral
+    @ReducerCaseIgnored
     case bottomMenu(BottomMenuState<BottomMenu>)
     case gameOver(GameOver)
     case settings(Settings)
     case upgradeInterstitial(UpgradeInterstitial)
+
+    @CasePathable
+    public enum Action {
+      case alert(Alert)
+      case bottomMenu(BottomMenu)
+      case gameOver(GameOver.Action)
+      case settings(Settings.Action)
+      case upgradeInterstitial(UpgradeInterstitial.Action)
+    }
 
     @CasePathable
     public enum Alert: Sendable {

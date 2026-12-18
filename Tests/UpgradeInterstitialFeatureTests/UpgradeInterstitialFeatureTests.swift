@@ -150,9 +150,6 @@ class UpgradeInterstitialFeatureTests: XCTestCase {
 }
 
 let fullGameProduct = StoreKitClient.Product(
-  downloadContentLengths: [],
-  downloadContentVersion: "",
-  isDownloadable: false,
   localizedDescription: "",
   localizedTitle: "",
   price: 4.99,

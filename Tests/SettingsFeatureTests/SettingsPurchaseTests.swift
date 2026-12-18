@@ -274,9 +274,6 @@ extension StoreKitClient.PaymentTransaction {
 
 extension StoreKitClient.Product {
   static let fullGame = Self(
-    downloadContentLengths: [],
-    downloadContentVersion: "",
-    isDownloadable: false,
     localizedDescription: "Full game",
     localizedTitle: "Full game",
     price: 5,

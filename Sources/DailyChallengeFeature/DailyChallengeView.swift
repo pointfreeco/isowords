@@ -15,9 +15,17 @@ import SwiftUI
 public struct DailyChallengeReducer: Sendable {
   @Reducer
   public enum Destination {
+    @ReducerCaseIgnored
     case alert(AlertState<Alert>)
     case notificationsAuthAlert(NotificationsAuthAlert)
     case results(DailyChallengeResults)
+
+    @CasePathable
+    public enum Action {
+      case alert(Alert)
+      case notificationsAuthAlert(NotificationsAuthAlert.Action)
+      case results(DailyChallengeResults.Action)
+    }
 
     public enum Alert: Equatable, Sendable {}
   }
