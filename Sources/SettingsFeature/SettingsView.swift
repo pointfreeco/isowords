@@ -239,9 +239,6 @@ public struct SupportButtonStyle: ButtonStyle {
               initialState: Settings.State(
                 fullGameProduct: .success(
                   StoreKitClient.Product(
-                    downloadContentLengths: [],
-                    downloadContentVersion: "",
-                    isDownloadable: false,
                     localizedDescription: "",
                     localizedTitle: "",
                     price: 4.99,

@@ -37,9 +37,6 @@ extension StoreKitClient.Payment {
 
 extension StoreKitClient.Product {
   init(rawValue: SKProduct) {
-    self.downloadContentLengths = rawValue.downloadContentLengths
-    self.downloadContentVersion = rawValue.downloadContentVersion
-    self.isDownloadable = rawValue.isDownloadable
     self.localizedDescription = rawValue.localizedDescription
     self.localizedTitle = rawValue.localizedTitle
     self.price = rawValue.price

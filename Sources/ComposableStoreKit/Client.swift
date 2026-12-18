@@ -35,9 +35,6 @@ public struct StoreKitClient: Sendable {
   }
 
   public struct Product: Equatable, Sendable {
-    public var downloadContentLengths: [NSNumber]
-    public var downloadContentVersion: String
-    public var isDownloadable: Bool
     public var localizedDescription: String
     public var localizedTitle: String
     public var price: NSDecimalNumber
@@ -45,18 +42,12 @@ public struct StoreKitClient: Sendable {
     public var productIdentifier: String
 
     public init(
-      downloadContentLengths: [NSNumber],
-      downloadContentVersion: String,
-      isDownloadable: Bool,
       localizedDescription: String,
       localizedTitle: String,
       price: NSDecimalNumber,
       priceLocale: Locale,
       productIdentifier: String
     ) {
-      self.downloadContentLengths = downloadContentLengths
-      self.downloadContentVersion = downloadContentVersion
-      self.isDownloadable = isDownloadable
       self.localizedDescription = localizedDescription
       self.localizedTitle = localizedTitle
       self.price = price

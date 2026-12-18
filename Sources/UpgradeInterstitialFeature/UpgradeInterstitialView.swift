@@ -356,9 +356,6 @@ struct UpgradeInterstitialPreviews: PreviewProvider {
           store: Store(
             initialState: UpgradeInterstitial.State(
               fullGameProduct: .init(
-                downloadContentLengths: [],
-                downloadContentVersion: "",
-                isDownloadable: false,
                 localizedDescription: "Full Game",
                 localizedTitle: "Full Game",
                 price: 5,
