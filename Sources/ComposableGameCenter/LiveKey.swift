@@ -77,13 +77,11 @@
   @available(iOSApplicationExtension, unavailable)
   extension LocalPlayerClient {
     public static var live: Self {
-      var localPlayer: GKLocalPlayer { .local }
-
       return Self(
         // TODO: Used to use `shareReplay(1)` here. Bring back using some local `ActorIsolated`?
         authenticate: {
           _ = try await AsyncThrowingStream<Void, Error> { continuation in
-            localPlayer.authenticateHandler = { viewController, error in
+            GKLocalPlayer.local.authenticateHandler = { viewController, error in
               if let error = error {
                 continuation.finish(throwing: error)
                 return
@@ -193,15 +191,15 @@
             let id = UUID()
             let listener = Listener(continuation: continuation)
             Self.listeners[id] = listener
-            localPlayer.register(listener)
+            GKLocalPlayer.local.register(listener)
 
             continuation.onTermination = { _ in
-              localPlayer.unregisterListener(Self.listeners[id]!)
+              GKLocalPlayer.local.unregisterListener(Self.listeners[id]!)
               Self.listeners[id] = nil
             }
           }
         },
-        localPlayer: { .init(rawValue: localPlayer) },
+        localPlayer: { .init(rawValue: GKLocalPlayer.local) },
         presentAuthenticationViewController: {
           await Self.viewController?.present()
           await AsyncStream<Void> { continuation in
