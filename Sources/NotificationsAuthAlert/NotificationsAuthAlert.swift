@@ -7,8 +7,8 @@ import Styleguide
 import SwiftUI
 
 @Reducer
-public struct NotificationsAuthAlert {
-  public struct State: Equatable {
+public struct NotificationsAuthAlert: Sendable {
+  public struct State: Equatable, Sendable {
     public init() {}
   }
 

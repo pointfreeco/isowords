@@ -13,15 +13,15 @@ import URLRouting
 import VerifyReceiptMiddleware
 
 @DependencyClient
-public struct ServerEnvironment {
-  public var changelog: () -> Changelog = { .current }
+public struct ServerEnvironment: Sendable {
+  public var changelog: @Sendable () -> Changelog = { .current }
   public var database: DatabaseClient
-  public var date: () -> Date = { Date() }
+  public var date: @Sendable () -> Date = { Date() }
   public var dictionary: DictionaryClient
   public var envVars: EnvVars
   public var itunes: ItunesClient
   public var mailgun: MailgunClient
-  public var randomCubes: () -> ArchivablePuzzle = { .mock }
+  public var randomCubes: @Sendable () -> ArchivablePuzzle = { .mock }
   public var router: ServerRouter
   public var snsClient: SnsClient
 }

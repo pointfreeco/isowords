@@ -3,7 +3,7 @@ import Foundation
 import SharedModels
 
 @DependencyClient
-public struct LocalDatabaseClient {
+public struct LocalDatabaseClient: Sendable {
   public var fetchGamesForWord: @Sendable (String) async throws -> [LocalDatabaseClient.Game]
   public var fetchStats: @Sendable () async throws -> Stats
   public var fetchVocab: @Sendable () async throws -> Vocab
@@ -11,7 +11,7 @@ public struct LocalDatabaseClient {
   public var playedGamesCount: @Sendable (GameContext) async throws -> Int
   public var saveGame: @Sendable (CompletedGame) async throws -> Void
 
-  public struct Game: Equatable {
+  public struct Game: Equatable, Sendable {
     public var id: Int
     public var completedGame: CompletedGame
     public var gameMode: GameMode
@@ -19,7 +19,7 @@ public struct LocalDatabaseClient {
     public var startedAt: Date
   }
 
-  public struct Stats: Equatable {
+  public struct Stats: Equatable, Sendable {
     public var averageWordLength: Double?
     public var gamesPlayed = 0
     public var highestScoringWord: Word?
@@ -29,16 +29,16 @@ public struct LocalDatabaseClient {
     public var secondsPlayed = 0
     public var wordsFound = 0
 
-    public struct Word: Equatable {
+    public struct Word: Equatable, Sendable {
       public var letters: String
       public var score: Int
     }
   }
 
-  public struct Vocab: Equatable {
+  public struct Vocab: Equatable, Sendable {
     public var words: [Word]
 
-    public struct Word: Equatable {
+    public struct Word: Equatable, Sendable {
       public var letters: String
       public var playCount: Int
       public var score: Int

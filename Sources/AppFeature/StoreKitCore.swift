@@ -3,13 +3,13 @@ import ComposableStoreKit
 import Foundation
 import SharedModels
 
-public struct ReceiptFinalizationEnvelope: Equatable {
+public struct ReceiptFinalizationEnvelope: Equatable, Sendable {
   let transactions: [StoreKitClient.PaymentTransaction]
   let verifyEnvelope: VerifyReceiptEnvelope
 }
 
 @Reducer
-public struct StoreKitLogic<State> {
+public struct StoreKitLogic<State>: Sendable {
   @Dependency(\.apiClient) var apiClient
   @Dependency(\.storeKit) var storeKit
 

@@ -1,6 +1,6 @@
 import CustomDump
 
-public struct Cube: Codable, Equatable {
+public struct Cube: Codable, Equatable, Sendable {
   public var left: CubeFace
   public var right: CubeFace
   public var top: CubeFace

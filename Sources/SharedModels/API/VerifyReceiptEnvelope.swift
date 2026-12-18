@@ -1,4 +1,4 @@
-public struct VerifyReceiptEnvelope: Codable, Equatable {
+public struct VerifyReceiptEnvelope: Codable, Equatable, Sendable {
   public let verifiedProductIds: [String]
 
   public init(verifiedProductIds: [String]) {

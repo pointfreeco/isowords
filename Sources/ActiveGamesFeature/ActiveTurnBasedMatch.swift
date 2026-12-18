@@ -7,7 +7,7 @@ import SharedModels
 import Tagged
 import TcaHelpers
 
-public struct ActiveTurnBasedMatch: Equatable, Identifiable {
+public struct ActiveTurnBasedMatch: Equatable, Identifiable, Sendable {
   public let id: ComposableGameCenter.TurnBasedMatch.Id
   public let isStale: Bool
   public let isYourTurn: Bool

@@ -1,4 +1,4 @@
-public struct FetchWeekInReviewResponse: Codable, Equatable {
+public struct FetchWeekInReviewResponse: Codable, Equatable, Sendable {
   public let ranks: [Rank]
   public let word: Word?
 
@@ -18,7 +18,7 @@ public struct FetchWeekInReviewResponse: Codable, Equatable {
     self.ranks.first(where: { $0.gameMode == .unlimited })
   }
 
-  public struct Rank: Codable, Equatable {
+  public struct Rank: Codable, Equatable, Sendable {
     public let gameMode: GameMode
     public let outOf: Int
     public let rank: Int
@@ -34,7 +34,7 @@ public struct FetchWeekInReviewResponse: Codable, Equatable {
     }
   }
 
-  public struct Word: Codable, Equatable {
+  public struct Word: Codable, Equatable, Sendable {
     public let letters: String
     public let score: Int
 

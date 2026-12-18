@@ -1,6 +1,6 @@
 import Tagged
 
-public struct PlayedWord: Equatable {
+public struct PlayedWord: Equatable, Sendable {
   public var isYourWord: Bool
   public var reactions: [Move.PlayerIndex: Move.Reaction]?
   public var score: Int

@@ -7,9 +7,9 @@ import Styleguide
 import SwiftUI
 
 @Reducer
-public struct Solo {
+public struct Solo: Sendable {
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     var inProgressGame: InProgressGame?
 
     public init(inProgressGame: InProgressGame? = nil) {

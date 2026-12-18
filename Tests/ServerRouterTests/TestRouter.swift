@@ -3,7 +3,7 @@ import Parsing
 import ServerRouter
 import URLRouting
 
-let date = { Date(timeIntervalSince1970: 1_234_567_890) }
+let date: @Sendable () -> Date = { Date(timeIntervalSince1970: 1_234_567_890) }
 let testRouter = ServerRouter(
   date: date,
   decoder: decoder,
@@ -12,7 +12,7 @@ let testRouter = ServerRouter(
   sha256: testHash
 )
 
-func testHash(_ data: Data) -> Data {
+@Sendable func testHash(_ data: Data) -> Data {
   Data("\(data.hashValue)".utf8)
 }
 

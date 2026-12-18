@@ -14,9 +14,9 @@ public enum GameContext: String, Codable {
 }
 
 @Reducer
-public struct UpgradeInterstitial {
+public struct UpgradeInterstitial: Sendable {
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     public var fullGameProduct: StoreKitClient.Product?
     public var isDismissable: Bool
     public var isPurchasing: Bool

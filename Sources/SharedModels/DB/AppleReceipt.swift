@@ -1,7 +1,7 @@
 import Foundation
 import Tagged
 
-public struct AppleReceipt: Codable, Equatable {
+public struct AppleReceipt: Codable, Equatable, Sendable {
   public typealias Id = Tagged<Self, UUID>
 
   public var createdAt: Date

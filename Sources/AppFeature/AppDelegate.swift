@@ -5,8 +5,8 @@ import Foundation
 import SettingsFeature
 
 @Reducer
-public struct AppDelegateReducer {
-  public struct State: Equatable {
+public struct AppDelegateReducer: Sendable {
+  public struct State: Equatable, Sendable {
     public init() {}
   }
 

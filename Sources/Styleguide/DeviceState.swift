@@ -1,11 +1,11 @@
 import SwiftUI
 
-public struct DeviceState {
+public struct DeviceState: Sendable {
   public var idiom: UIUserInterfaceIdiom
   public var orientation: UIDeviceOrientation
   public var previousOrientation: UIDeviceOrientation
 
-  public static let `default` = Self(
+  @MainActor public static let `default` = Self(
     idiom: UIDevice.current.userInterfaceIdiom,
     orientation: UIDevice.current.orientation,
     previousOrientation: UIDevice.current.orientation
@@ -62,6 +62,6 @@ extension EnvironmentValues {
 
 private struct DeviceStateKey: EnvironmentKey {
   static var defaultValue: DeviceState {
-    .default
+    MainActor.assumeIsolated { .default }
   }
 }

@@ -13,7 +13,8 @@ extension StoreKitClient: DependencyKey {
         let delegate = ProductRequest(continuation: continuation)
         request.delegate = delegate
         request.start()
-        continuation.onTermination = { [request = UncheckedSendable(request)] _ in
+        continuation.onTermination = {
+          [request = UncheckedSendable(request), delegate = UncheckedSendable(delegate)] _ in
           request.value.cancel()
           _ = delegate
         }
@@ -33,7 +34,9 @@ extension StoreKitClient: DependencyKey {
       AsyncStream { continuation in
         let observer = Observer(continuation: continuation)
         SKPaymentQueue.default().add(observer)
-        continuation.onTermination = { _ in SKPaymentQueue.default().remove(observer) }
+        continuation.onTermination = { [observer = UncheckedSendable(observer)] _ in
+          SKPaymentQueue.default().remove(observer.value)
+        }
       }
     },
     requestReview: {

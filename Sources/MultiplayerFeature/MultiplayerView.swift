@@ -3,14 +3,14 @@ import SwiftUI
 import TcaHelpers
 
 @Reducer
-public struct Multiplayer {
+public struct Multiplayer: Sendable {
   @Reducer
   public enum Destination {
     case pastGames(PastGames)
   }
 
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     @Presents public var destination: Destination.State?
     public var hasPastGames: Bool
 
@@ -59,7 +59,7 @@ public struct Multiplayer {
   }
 }
 
-extension Multiplayer.Destination.State: Equatable {}
+extension Multiplayer.Destination.State: Equatable, Sendable {}
 
 public struct MultiplayerView: View {
   @Environment(\.adaptiveSize) var adaptiveSize

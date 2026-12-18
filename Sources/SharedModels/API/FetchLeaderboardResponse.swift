@@ -1,6 +1,6 @@
 import Foundation
 
-public struct FetchLeaderboardResponse: Codable, Equatable {
+public struct FetchLeaderboardResponse: Codable, Equatable, Sendable {
   public let entries: [Entry]
 
   public init(
@@ -9,7 +9,7 @@ public struct FetchLeaderboardResponse: Codable, Equatable {
     self.entries = entries
   }
 
-  public struct Entry: Codable, Equatable {
+  public struct Entry: Codable, Equatable, Sendable {
     public let id: LeaderboardScore.Id
     public let isSupporter: Bool
     public let isYourScore: Bool

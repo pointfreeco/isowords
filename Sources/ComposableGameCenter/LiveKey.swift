@@ -1,6 +1,6 @@
 #if os(iOS)
   import Dependencies
-  import GameKit
+  @preconcurrency import GameKit
 
   @available(iOSApplicationExtension, unavailable)
   extension GameCenterClient: DependencyKey {
@@ -47,7 +47,7 @@
             Task {
               await MainActor.run {
                 let delegate = Delegate(continuation: continuation)
-                continuation.onTermination = { _ in
+                continuation.onTermination = { [delegate = UncheckedSendable(delegate)] _ in
                   _ = delegate
                 }
                 viewController.gameCenterDelegate = delegate
@@ -217,8 +217,8 @@
       )
     }
 
-    private static var listeners: [UUID: GKLocalPlayerListener] = [:]
-    private static var viewController: UIViewController?
+    nonisolated(unsafe) private static var listeners: [UUID: GKLocalPlayerListener] = [:]
+    nonisolated(unsafe) private static var viewController: UIViewController?
   }
 
   extension TurnBasedMatchClient {
@@ -345,7 +345,7 @@
             Task {
               await MainActor.run {
                 let delegate = Delegate(continuation: continuation)
-                continuation.onTermination = { _ in
+                continuation.onTermination = { [delegate = UncheckedSendable(delegate)] _ in
                   _ = delegate
                   Task { await self.dismiss() }
                 }

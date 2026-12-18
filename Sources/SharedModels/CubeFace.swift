@@ -1,4 +1,4 @@
-public struct CubeFace: Codable, Equatable {
+public struct CubeFace: Codable, Equatable, Sendable {
   public var letter: String
   public var side: Side
   public var useCount: Int

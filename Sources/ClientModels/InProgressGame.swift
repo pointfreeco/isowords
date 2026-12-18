@@ -1,7 +1,7 @@
 import Foundation
 import SharedModels
 
-public struct InProgressGame: Codable, Equatable {
+public struct InProgressGame: Codable, Equatable, Sendable {
   public var cubes: Puzzle
   public var gameContext: GameContext
   public var gameMode: GameMode

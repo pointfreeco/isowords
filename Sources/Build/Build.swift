@@ -4,9 +4,9 @@ import Foundation
 import Tagged
 
 @DependencyClient
-public struct Build {
-  public var gitSha: () -> String = { "deadbeef" }
-  public var number: () -> Number = { 0 }
+public struct Build: Sendable {
+  public var gitSha: @Sendable () -> String = { "deadbeef" }
+  public var number: @Sendable () -> Number = { 0 }
 
   public typealias Number = Tagged<((), number: ()), Int>
 }

@@ -4,7 +4,7 @@ import Overture
 import Tagged
 
 @dynamicMemberLookup
-public struct LocalPlayer: Equatable {
+public struct LocalPlayer: Equatable, @unchecked Sendable {
   public var isAuthenticated: Bool
   public var isMultiplayerGamingRestricted: Bool
   public var player: Player
@@ -34,7 +34,7 @@ public struct LocalPlayer: Equatable {
   }
 }
 
-public struct Player: Equatable {
+public struct Player: Equatable, @unchecked Sendable {
   public typealias Id = Tagged<Player, String>
 
   public var alias: String
@@ -65,7 +65,7 @@ public struct Player: Equatable {
   }
 }
 
-public struct TurnBasedMatch: Equatable {
+public struct TurnBasedMatch: Equatable, @unchecked Sendable {
   public typealias Id = Tagged<TurnBasedMatch, String>
 
   public var creationDate: Date
@@ -108,7 +108,7 @@ public struct TurnBasedMatch: Equatable {
   }
 }
 
-public struct TurnBasedParticipant: Equatable {
+public struct TurnBasedParticipant: Equatable, @unchecked Sendable {
   public var lastTurnDate: Date?
   public var matchOutcome: GKTurnBasedMatch.Outcome
   public var player: Player?

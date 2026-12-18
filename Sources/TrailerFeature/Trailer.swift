@@ -10,7 +10,7 @@ import UIApplicationClient
 @Reducer
 public struct Trailer {
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     var game: Game.State
     var nub: CubeSceneView.ViewState.NubState
     var opacity: Double

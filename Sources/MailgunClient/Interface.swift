@@ -3,8 +3,8 @@ import Tagged
 
 public typealias EmailAddress = Tagged<((), email: ()), String>
 
-public struct MailgunClient {
-  public var sendEmail: (EmailData) -> EitherIO<Error, SendEmailResponse>
+public struct MailgunClient: Sendable {
+  public var sendEmail: @Sendable (EmailData) -> EitherIO<Error, SendEmailResponse>
 }
 
 public struct EmailData {

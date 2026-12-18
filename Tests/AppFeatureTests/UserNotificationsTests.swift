@@ -21,8 +21,7 @@ class UserNotificationsTests: XCTestCase {
         )
       )
     )
-    var didCallback = false
-    let completionHandler = { didCallback = true }
+    let didCallback = LockIsolated(false)
 
     let store = TestStore(initialState: AppReducer.State()) {
       AppReducer()
@@ -34,11 +33,11 @@ class UserNotificationsTests: XCTestCase {
     let task = await store.send(.appDelegate(.didFinishLaunching))
 
     delegate.continuation.yield(
-      .didReceiveResponse(response, completionHandler: { completionHandler() })
+      .didReceiveResponse(response, completionHandler: { didCallback.setValue(true) })
     )
 
     await store.receive(\.appDelegate.userNotifications.didReceiveResponse)
-    XCTAssertTrue(didCallback)
+    XCTAssertTrue(didCallback.value)
 
     await task.cancel()
   }
@@ -54,8 +53,7 @@ class UserNotificationsTests: XCTestCase {
         trigger: nil
       )
     )
-    var didCallbackWithOptions: UNNotificationPresentationOptions?
-    let completionHandler = { didCallbackWithOptions = $0 }
+    let didCallbackWithOptions = LockIsolated<UNNotificationPresentationOptions?>(nil)
 
     let store = TestStore(initialState: AppReducer.State()) {
       AppReducer()
@@ -67,12 +65,14 @@ class UserNotificationsTests: XCTestCase {
     let task = await store.send(.appDelegate(.didFinishLaunching))
 
     delegate.continuation.yield(
-      .willPresentNotification(notification, completionHandler: { completionHandler($0) })
+      .willPresentNotification(
+        notification, completionHandler: { didCallbackWithOptions.setValue($0) }
+      )
     )
 
     await store.receive(\.appDelegate.userNotifications.willPresentNotification)
     
-    expectNoDifference(didCallbackWithOptions, .banner)
+    expectNoDifference(didCallbackWithOptions.value, .banner)
 
     await task.cancel()
   }

@@ -3,7 +3,7 @@ import ComposableArchitecture
 import UserNotifications
 
 @DependencyClient
-public struct UserNotificationClient {
+public struct UserNotificationClient: Sendable {
   public var add: @Sendable (UNNotificationRequest) async throws -> Void
   public var delegate: @Sendable () -> AsyncStream<DelegateEvent> = { .finished }
   public var getNotificationSettings: @Sendable () async -> Notification.Settings = {
@@ -14,7 +14,7 @@ public struct UserNotificationClient {
   public var requestAuthorization: @Sendable (UNAuthorizationOptions) async throws -> Bool
 
   @CasePathable
-  public enum DelegateEvent {
+  public enum DelegateEvent: Sendable {
     case didReceiveResponse(Notification.Response, completionHandler: @Sendable () -> Void)
     case openSettingsForNotification(Notification?)
     case willPresentNotification(
@@ -22,7 +22,7 @@ public struct UserNotificationClient {
     )
   }
 
-  public struct Notification: Equatable {
+  public struct Notification: Equatable, @unchecked Sendable {
     public var date: Date
     public var request: UNNotificationRequest
 
@@ -34,7 +34,7 @@ public struct UserNotificationClient {
       self.request = request
     }
 
-    public struct Response: Equatable {
+    public struct Response: Equatable, Sendable {
       public var notification: Notification
 
       public init(notification: Notification) {
@@ -43,7 +43,7 @@ public struct UserNotificationClient {
     }
 
     // TODO: should this be nested in UserNotificationClient instead of Notification?
-    public struct Settings: Equatable {
+    public struct Settings: Equatable, Sendable {
       public var authorizationStatus: UNAuthorizationStatus
 
       public init(authorizationStatus: UNAuthorizationStatus) {

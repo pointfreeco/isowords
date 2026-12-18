@@ -21,7 +21,7 @@ public struct ActiveMatchResponse: Equatable {
 }
 
 @Reducer
-public struct Home {
+public struct Home: Sendable {
   @Reducer
   public enum Destination {
     case changelog(ChangelogReducer)
@@ -33,7 +33,7 @@ public struct Home {
   }
 
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     public var dailyChallenges: [FetchTodaysDailyChallengeResponse]?
     @Presents public var destination: Destination.State?
     public var hasChangelog: Bool
@@ -370,7 +370,7 @@ public struct Home {
 
 }
 
-extension Home.Destination.State: Equatable {}
+extension Home.Destination.State: Equatable, Sendable {}
 
 extension GameCenterClient {
   fileprivate func loadActiveMatches(

@@ -3,9 +3,9 @@ import SharedModels
 import SwiftUI
 
 @Reducer
-public struct WordSubmitButtonFeature {
+public struct WordSubmitButtonFeature: Sendable {
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     public var isSelectedWordValid: Bool
     public let isTurnBasedMatch: Bool
     public let isYourTurn: Bool
@@ -25,7 +25,7 @@ public struct WordSubmitButtonFeature {
   }
 
   @ObservableState
-  public struct ButtonState: Equatable {
+  public struct ButtonState: Equatable, Sendable {
     public var areReactionsOpen: Bool
     public var favoriteReactions: [Move.Reaction]
     public var isClosing: Bool

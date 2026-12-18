@@ -1,11 +1,11 @@
-public struct FetchVocabLeaderboardResponse: Codable, Equatable {
+public struct FetchVocabLeaderboardResponse: Codable, Equatable, Sendable {
   public var entries: [Entry]
 
   public init(entries: [Entry]) {
     self.entries = entries
   }
 
-  public struct Entry: Codable, Equatable {
+  public struct Entry: Codable, Equatable, Sendable {
     public let denseRank: Int
     public let isSupporter: Bool
     public let isYourScore: Bool

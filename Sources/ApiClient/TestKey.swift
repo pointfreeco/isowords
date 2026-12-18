@@ -44,7 +44,7 @@ extension ApiClient {
   }
 
   public mutating func override<Value>(
-    routeCase matchingRoute: CaseKeyPath<ServerRoute.Api.Route, Value>,
+    routeCase matchingRoute: CaseKeyPath<ServerRoute.Api.Route, Value> & Sendable,
     withResponse response: @escaping @Sendable (Value) async throws -> (Data, URLResponse)
   ) {
     let fulfill = expectation(description: "route")

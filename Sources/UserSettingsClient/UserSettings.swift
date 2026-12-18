@@ -1,7 +1,7 @@
 import Styleguide
 import UIKit
 
-public struct UserSettings: Codable, Equatable {
+public struct UserSettings: Codable, Equatable, Sendable {
   public var appIcon: AppIcon?
   public var colorScheme: ColorScheme
   public var enableGyroMotion: Bool
@@ -13,7 +13,7 @@ public struct UserSettings: Codable, Equatable {
   public var sendDailyChallengeSummary: Bool
   public var soundEffectsVolume: Float
 
-  public enum ColorScheme: String, CaseIterable, Codable {
+  public enum ColorScheme: String, CaseIterable, Codable, Sendable {
     case dark
     case light
     case system

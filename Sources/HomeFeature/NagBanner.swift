@@ -3,9 +3,9 @@ import SwiftUI
 import UpgradeInterstitialFeature
 
 @Reducer
-public struct NagBanner {
+public struct NagBanner: Sendable {
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     @Presents var upgradeInterstitial: UpgradeInterstitial.State? = nil
 
     public init(upgradeInterstitial: UpgradeInterstitial.State? = nil) {

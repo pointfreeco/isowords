@@ -5,14 +5,14 @@ import SwiftUI
 import VocabFeature
 
 @Reducer
-public struct Stats {
+public struct Stats: Sendable {
   @Reducer
   public enum Destination {
     case vocab(Vocab)
   }
 
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     public var averageWordLength: Double?
     @Presents public var destination: Destination.State?
     public var gamesPlayed: Int
@@ -105,7 +105,7 @@ public struct Stats {
   }
 }
 
-extension Stats.Destination.State: Equatable {}
+extension Stats.Destination.State: Equatable, Sendable {}
 
 public struct StatsView: View {
   @Bindable var store: StoreOf<Stats>

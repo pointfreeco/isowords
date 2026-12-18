@@ -20,7 +20,7 @@ import UpgradeInterstitialFeature
 import UserSettingsClient
 
 @Reducer
-public struct Game {
+public struct Game: Sendable {
   @Reducer
   public enum Destination {
     case alert(AlertState<Alert>)
@@ -31,11 +31,11 @@ public struct Game {
     case upgradeInterstitial(UpgradeInterstitial)
 
     @CasePathable
-    public enum Alert {
+    public enum Alert: Sendable {
       case forfeitButtonTapped
     }
     @CasePathable
-    public enum BottomMenu: Equatable {
+    public enum BottomMenu: Equatable, Sendable {
       case confirmRemoveCube(LatticePoint)
       case endGameButtonTapped
       case exitButtonTapped
@@ -45,7 +45,7 @@ public struct Game {
   }
 
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     public var activeGames: ActiveGamesState
     public var cubes: Puzzle
     public var cubeStartedShakingAt: Date?
@@ -538,7 +538,7 @@ public struct Game {
   }
 }
 
-extension Game.Destination.State: Equatable {}
+extension Game.Destination.State: Equatable, Sendable {}
 
 extension TurnBasedMatchData {
   public init(

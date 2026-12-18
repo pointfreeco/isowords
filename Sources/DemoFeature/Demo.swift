@@ -9,9 +9,9 @@ import SwiftUI
 import TcaHelpers
 
 @Reducer
-public struct Demo {
+public struct Demo: Sendable {
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     var appStoreOverlayIsPresented: Bool
     var step: Step
 
@@ -25,7 +25,7 @@ public struct Demo {
 
     @CasePathable
     @dynamicMemberLookup
-    public enum Step: Equatable {
+    public enum Step: Equatable, Sendable {
       case game(Game.State)
       case onboarding(Onboarding.State)
     }

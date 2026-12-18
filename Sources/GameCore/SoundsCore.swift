@@ -20,6 +20,8 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
   enum CancelID { case cubeShaking }
 
   public var body: some Reducer<Game.State, Game.Action> {
+    let audioPlayer = self.audioPlayer
+    let mainQueue = self.mainQueue
     Reduce { state, action in
       switch action {
       case .submitButtonTapped, .wordSubmitButton(.delegate(.confirmSubmit)):
@@ -34,18 +36,18 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
         .run { _ in
           Task.cancel(id: CancelID.cubeShaking)
           for music in AudioPlayerClient.Sound.allMusic where music != .gameOverMusicLoop {
-            await self.audioPlayer.stop(music)
+            await audioPlayer.stop(music)
           }
         }
       }
       .onChange(of: \.secondsPlayed) { _, state in
         let secondsPlayed = state.secondsPlayed
         if secondsPlayed == state.gameMode.seconds - 10 {
-          return .run { _ in await self.audioPlayer.play(.timed10SecWarning) }
+          return .run { _ in await audioPlayer.play(.timed10SecWarning) }
         } else if secondsPlayed >= state.gameMode.seconds - 5
           && secondsPlayed <= state.gameMode.seconds
         {
-          return .run { _ in await self.audioPlayer.play(.timedCountdownTone) }
+          return .run { _ in await audioPlayer.play(.timedCountdownTone) }
         } else {
           return .none
         }
@@ -59,7 +61,7 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
         else { return .none }
 
         let sound: AudioPlayerClient.Sound = state.isSubmittingWord ? .invalidWord : .cubeDeselect
-        return .run { _ in await self.audioPlayer.play(sound) }
+        return .run { _ in await audioPlayer.play(sound) }
       }
       .onChange(of: \.selectedWord) { previousSelection, state in
         let selectedWord = state.selectedWord
@@ -86,9 +88,9 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
           return cubeWasShaking
             ? .none
             : .run { _ in
-              await self.audioPlayer.play(.cubeShake)
-              for await _ in self.mainQueue.timer(interval: .seconds(2)) {
-                await self.audioPlayer.play(.cubeShake)
+              await audioPlayer.play(.cubeShake)
+              for await _ in mainQueue.timer(interval: .seconds(2)) {
+                await audioPlayer.play(.cubeShake)
               }
             }
             .cancellable(id: CancelID.cubeShaking)
@@ -113,11 +115,11 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
         )
 
         return .run { _ in
-          await self.audioPlayer.play(AudioPlayerClient.Sound.allSubmits[firstIndex])
+          await audioPlayer.play(AudioPlayerClient.Sound.allSubmits[firstIndex])
         }
       }
       .selectionSounds(
-        contains: { self.dictionaryContains($1, $0.language) },
+        contains: { [dictionaryContains = self.dictionaryContains] in dictionaryContains($1, $0.language) },
         hasBeenPlayed: { $0.hasBeenPlayed(word: $1) },
         puzzle: \.cubes,
         selectedWord: \.selectedWord
@@ -130,13 +132,14 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
 
   @ReducerBuilder<Game.State, Game.Action>
   var core: some Reducer<Game.State, Game.Action> {
+    let audioPlayer = self.audioPlayer
     self.base
     Reduce { state, action in
       switch action {
       case .task:
         return .run { [gameMode = state.gameMode, isDemo = state.isDemo] _ in
           if gameMode == .timed {
-            await self.audioPlayer
+            await audioPlayer
               .play(
                 isDemo
                   ? .timedGameBgLoop1
@@ -144,13 +147,13 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
               )
 
           } else {
-            await self.audioPlayer
+            await audioPlayer
               .loop([.unlimitedGameBgLoop1, .unlimitedGameBgLoop2].randomElement()!)
           }
         }
 
       case .confirmRemoveCube:
-        return .run { _ in await self.audioPlayer.play(.cubeRemove) }
+        return .run { _ in await audioPlayer.play(.cubeRemove) }
 
       default:
         return .none

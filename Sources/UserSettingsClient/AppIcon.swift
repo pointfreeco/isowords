@@ -1,7 +1,7 @@
 import Styleguide
 import SwiftUI
 
-public enum AppIcon: String, Codable, CaseIterable, Hashable {
+public enum AppIcon: String, Codable, CaseIterable, Hashable, Sendable {
   case icon1 = "icon-1"
   case icon2 = "icon-2"
   case icon3 = "icon-3"

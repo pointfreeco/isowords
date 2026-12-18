@@ -10,7 +10,7 @@ extension DependencyValues {
 }
 
 @DependencyClient
-public struct UserDefaultsClient {
+public struct UserDefaultsClient: Sendable {
   public var boolForKey: @Sendable (String) -> Bool = { _ in false }
   public var dataForKey: @Sendable (String) -> Data?
   public var doubleForKey: @Sendable (String) -> Double = { _ in 0 }

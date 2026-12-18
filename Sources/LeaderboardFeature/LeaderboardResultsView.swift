@@ -3,9 +3,9 @@ import SharedModels
 import SwiftUI
 
 // NB: `@Reducer` prevents us from synthesizing conditional conformances in this file.
-public struct LeaderboardResults<TimeScope>: Reducer {
+public struct LeaderboardResults<TimeScope: Sendable>: Reducer, Sendable {
   @ObservableState
-  public struct State {
+  public struct State: Sendable {
     public var gameMode: GameMode
     public var isLoading: Bool
     public var isTimeScopeMenuVisible: Bool
@@ -117,7 +117,7 @@ extension LeaderboardResults.State: Equatable where TimeScope: Equatable {}
 
 public struct LeaderboardResultsView<TimeScope, TimeScopeMenu>: View
 where
-  TimeScope: Equatable,
+  TimeScope: Equatable & Sendable,
   TimeScopeMenu: View
 {
   let color: Color

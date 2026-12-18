@@ -3,12 +3,12 @@ import ComposableArchitecture
 import SharedModels
 import TcaHelpers
 
-extension Reducer {
+extension Reducer where State: Sendable {
   public func selectionSounds(
-    contains: @escaping (State, String) -> Bool,
-    hasBeenPlayed: @escaping (State, String) -> Bool,
-    puzzle: @escaping (State) -> Puzzle,
-    selectedWord: @escaping (State) -> [IndexedCubeFace]
+    contains: @escaping @Sendable (State, String) -> Bool,
+    hasBeenPlayed: @escaping @Sendable (State, String) -> Bool,
+    puzzle: @escaping @Sendable (State) -> Puzzle,
+    selectedWord: @escaping @Sendable (State) -> [IndexedCubeFace]
   ) -> SelectionSounds<Self> {
     SelectionSounds(
       base: self,
@@ -21,28 +21,32 @@ extension Reducer {
 }
 
 @Reducer
-public struct SelectionSounds<Base: Reducer> {
+public struct SelectionSounds<Base: Reducer> where Base.State: Sendable {
   let base: Base
-  let contains: (Base.State, String) -> Bool
-  let hasBeenPlayed: (Base.State, String) -> Bool
-  let puzzle: (Base.State) -> Puzzle
-  let selectedWord: (Base.State) -> [IndexedCubeFace]
+  let contains: @Sendable (Base.State, String) -> Bool
+  let hasBeenPlayed: @Sendable (Base.State, String) -> Bool
+  let puzzle: @Sendable (Base.State) -> Puzzle
+  let selectedWord: @Sendable (Base.State) -> [IndexedCubeFace]
 
   @Dependency(\.audioPlayer.play) var playSound
 
   public var body: some ReducerOf<Base> {
     self.base.onChange(of: self.selectedWord) { previousSelection, state in
       let selection = self.selectedWord(state)
-      return .run { [state] _ in
+      return .run {
+        [
+          state, contains = self.contains, hasBeenPlayed = self.hasBeenPlayed,
+          playSound = self.playSound, puzzle = self.puzzle
+        ] _ in
         if let noteIndex = noteIndex(
           selectedWord: selection,
-          cubes: self.puzzle(state),
+          cubes: puzzle(state),
           notes: AudioPlayerClient.Sound.allNotes
         ) {
-          await self.playSound(AudioPlayerClient.Sound.allNotes[noteIndex])
+          await playSound(AudioPlayerClient.Sound.allNotes[noteIndex])
         }
 
-        let selectedWordString = self.puzzle(state).string(from: selection)
+        let selectedWordString = puzzle(state).string(from: selection)
         if !hasBeenPlayed(state, selectedWordString)
           && contains(state, selectedWordString)
         {
@@ -56,7 +60,7 @@ public struct SelectionSounds<Base: Reducer> {
                 : 0
             }
           if validCount > 0 {
-            await self.playSound(.validWord(level: validCount))
+            await playSound(.validWord(level: validCount))
           }
         }
       }

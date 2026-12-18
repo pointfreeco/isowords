@@ -90,7 +90,7 @@ class LeaderboardTests: XCTestCase {
   }
 }
 
-private let uuid = UUID.incrementing
+nonisolated(unsafe) private let uuid = UUID.incrementing
 
 private let timedResults = ResultEnvelope(
   outOf: 10,

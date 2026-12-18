@@ -145,8 +145,9 @@ class TurnBasedTests: XCTestCase {
       )
       await store.receive(\.gameCenter.listener.turnBased.receivedTurnEventForMatch) {
         $0.destination = .game(initialGameState)
-        $0.$destination[case: \.game]?.gameContext.modify(\.turnBased) {
-          $0.metadata.lastOpenedAt = store.dependencies.mainRunLoop.now.date
+        try $0.$destination[case: \.game]?.gameContext.modify(\.turnBased) {
+          $0.metadata.lastOpenedAt =
+            store.dependencies.mainRunLoop.now.date
         }
       }
       store.dependencies.userDefaults.override(integer: 0, forKey: "multiplayerOpensCount")
@@ -195,7 +196,7 @@ class TurnBasedTests: XCTestCase {
         $0.$destination[case: \.game]?.optimisticallySelectedFace = nil
       }
 
-      let updatedGameState = update(initialGameState) {
+      let updatedGameState = try update(initialGameState) {
         $0.isGameLoaded = true
         $0.moves = [
           .init(
@@ -211,8 +212,9 @@ class TurnBasedTests: XCTestCase {
         $0.cubes[index].left.useCount = 1
         $0.cubes[index].right.useCount = 1
         $0.cubes[index].top.useCount = 1
-        $0.gameContext.modify(\.turnBased) {
-          $0.metadata.lastOpenedAt = store.dependencies.mainRunLoop.now.date
+        try $0.gameContext.modify(\.turnBased) {
+          $0.metadata.lastOpenedAt =
+            store.dependencies.mainRunLoop.now.date
         }
       }
       let updatedMatch = update(newMatch) {
@@ -568,7 +570,7 @@ class TurnBasedTests: XCTestCase {
       $0.destination = .game(updatedGameState)
     }
     await store.receive(\.destination.game.gameCenter.turnBasedMatchResponse.success) {
-      $0.$destination[case: \.game]?.gameContext.modify(\.turnBased) {
+      try $0.$destination[case: \.game]?.gameContext.modify(\.turnBased) {
         $0.match = updatedMatch
       }
     }
@@ -585,7 +587,7 @@ class TurnBasedTests: XCTestCase {
       )
     }
 
-    updatedGameState = update(updatedGameState) {
+    updatedGameState = try update(updatedGameState) {
       $0.moves.append(
         .init(
           playedAt: self.mainRunLoop.now.date,
@@ -595,7 +597,9 @@ class TurnBasedTests: XCTestCase {
           type: .removedCube(.init(x: .zero, y: .zero, z: .one))
         )
       )
-      $0.gameContext.modify(\.turnBased) { $0.match = updatedMatch }
+      try $0.gameContext.modify(\.turnBased) {
+        $0.match = updatedMatch
+      }
       $0.cubes.0.0.1.wasRemoved = true
       $0.destination = nil
     }
@@ -629,7 +633,7 @@ class TurnBasedTests: XCTestCase {
       $0.destination = .game(updatedGameState)
     }
     await store.receive(\.destination.game.gameCenter.turnBasedMatchResponse.success) {
-      $0.$destination[case: \.game]?.gameContext.modify(\.turnBased) {
+      try $0.$destination[case: \.game]?.gameContext.modify(\.turnBased) {
         $0.match = updatedMatch
       }
     }

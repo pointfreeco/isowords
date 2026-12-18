@@ -16,7 +16,7 @@ import UpgradeInterstitialFeature
 import UserDefaultsClient
 
 @Reducer
-public struct GameOver {
+public struct GameOver: Sendable {
   @Reducer
   public enum Destination {
     case notificationsAuthAlert(NotificationsAuthAlert)
@@ -24,7 +24,7 @@ public struct GameOver {
   }
 
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     public var completedGame: CompletedGame
     public var dailyChallenges: [FetchTodaysDailyChallengeResponse]
     @Presents public var destination: Destination.State?
@@ -97,7 +97,7 @@ public struct GameOver {
 
     @CasePathable
     @dynamicMemberLookup
-    public enum RankSummary: Equatable {
+    public enum RankSummary: Equatable, Sendable {
       case dailyChallenge(DailyChallengeResult)
       case leaderboard([TimeScope: LeaderboardScoreResult.Rank])
     }
@@ -383,7 +383,7 @@ public struct GameOver {
   }
 }
 
-extension GameOver.Destination.State: Equatable {}
+extension GameOver.Destination.State: Equatable, Sendable {}
 
 public struct GameOverView: View {
   @Environment(\.adaptiveSize) var adaptiveSize

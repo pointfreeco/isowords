@@ -4,111 +4,111 @@ import Foundation
 import SharedModels
 import SnsClient
 
-public struct DatabaseClient {
+public struct DatabaseClient: Sendable {
   public var completeDailyChallenge:
-    (DailyChallenge.Id, Player.Id) -> EitherIO<Error, DailyChallengePlay>
+    @Sendable (DailyChallenge.Id, Player.Id) -> EitherIO<Error, DailyChallengePlay>
   public var createTodaysDailyChallenge:
-    (CreateTodaysDailyChallengeRequest) -> EitherIO<Error, DailyChallenge>
-  public var fetchActiveDailyChallengeArns: () -> EitherIO<Error, [DailyChallengeArn]>
-  public var fetchAppleReceipt: (Player.Id) -> EitherIO<Error, AppleReceipt?>
-  public var fetchDailyChallengeById: (DailyChallenge.Id) -> EitherIO<Error, DailyChallenge>
+    @Sendable (CreateTodaysDailyChallengeRequest) -> EitherIO<Error, DailyChallenge>
+  public var fetchActiveDailyChallengeArns: @Sendable () -> EitherIO<Error, [DailyChallengeArn]>
+  public var fetchAppleReceipt: @Sendable (Player.Id) -> EitherIO<Error, AppleReceipt?>
+  public var fetchDailyChallengeById: @Sendable (DailyChallenge.Id) -> EitherIO<Error, DailyChallenge>
   public var fetchDailyChallengeHistory:
-    (DailyChallengeHistoryRequest) -> EitherIO<Error, [DailyChallengeHistoryResponse.Result]>
+    @Sendable (DailyChallengeHistoryRequest) -> EitherIO<Error, [DailyChallengeHistoryResponse.Result]>
   public var fetchDailyChallengeReport:
-    (DailyChallengeReportRequest) -> EitherIO<Error, [DailyChallengeReportResult]>
+    @Sendable (DailyChallengeReportRequest) -> EitherIO<Error, [DailyChallengeReportResult]>
   public var fetchDailyChallengeResult:
-    (DailyChallengeRankRequest) -> EitherIO<Error, DailyChallengeResult>
+    @Sendable (DailyChallengeRankRequest) -> EitherIO<Error, DailyChallengeResult>
   public var fetchDailyChallengeResults:
-    (DailyChallengeResultsRequest) -> EitherIO<Error, [FetchDailyChallengeResultsResponse.Result]>
+    @Sendable (DailyChallengeResultsRequest) -> EitherIO<Error, [FetchDailyChallengeResultsResponse.Result]>
   public var fetchLeaderboardSummary:
-    (FetchLeaderboardSummaryRequest) -> EitherIO<Error, LeaderboardScoreResult.Rank>
+    @Sendable (FetchLeaderboardSummaryRequest) -> EitherIO<Error, LeaderboardScoreResult.Rank>
   public var fetchLeaderboardWeeklyRanks:
-    (Language, Player) -> EitherIO<Error, [FetchWeekInReviewResponse.Rank]>
+    @Sendable (Language, Player) -> EitherIO<Error, [FetchWeekInReviewResponse.Rank]>
   public var fetchLeaderboardWeeklyWord:
-    (Language, Player) -> EitherIO<Error, FetchWeekInReviewResponse.Word?>
-  public var fetchPlayerByAccessToken: (AccessToken) -> EitherIO<Error, Player?>
-  public var fetchPlayerByDeviceId: (DeviceId) -> EitherIO<Error, Player?>
+    @Sendable (Language, Player) -> EitherIO<Error, FetchWeekInReviewResponse.Word?>
+  public var fetchPlayerByAccessToken: @Sendable (AccessToken) -> EitherIO<Error, Player?>
+  public var fetchPlayerByDeviceId: @Sendable (DeviceId) -> EitherIO<Error, Player?>
   public var fetchPlayerByGameCenterLocalPlayerId:
-    (GameCenterLocalPlayerId) -> EitherIO<Error, Player?>
+    @Sendable (GameCenterLocalPlayerId) -> EitherIO<Error, Player?>
   public var fetchRankedLeaderboardScores:
-    (FetchLeaderboardRequest) -> EitherIO<Error, [FetchLeaderboardResponse.Entry]>
-  public var fetchSharedGame: (SharedGame.Code) -> EitherIO<Error, SharedGame>
-  public var fetchTodaysDailyChallenges: (Language) -> EitherIO<Error, [DailyChallenge]>
+    @Sendable (FetchLeaderboardRequest) -> EitherIO<Error, [FetchLeaderboardResponse.Entry]>
+  public var fetchSharedGame: @Sendable (SharedGame.Code) -> EitherIO<Error, SharedGame>
+  public var fetchTodaysDailyChallenges: @Sendable (Language) -> EitherIO<Error, [DailyChallenge]>
   public var fetchVocabLeaderboard:
-    (Language, Player, TimeScope) -> EitherIO<
+    @Sendable (Language, Player, TimeScope) -> EitherIO<
       Error, [FetchVocabLeaderboardResponse.Entry]
     >
-  public var fetchVocabLeaderboardWord: (Word.Id) -> EitherIO<Error, FetchVocabWordResponse>
-  public var insertPlayer: (InsertPlayerRequest) -> EitherIO<Error, Player>
-  public var insertPushToken: (InsertPushTokenRequest) -> EitherIO<Error, Void>
-  public var insertSharedGame: (CompletedGame, Player) -> EitherIO<Error, SharedGame>
-  public var migrate: () -> EitherIO<Error, Void>
-  public var shutdown: () -> EitherIO<Error, Void>
+  public var fetchVocabLeaderboardWord: @Sendable (Word.Id) -> EitherIO<Error, FetchVocabWordResponse>
+  public var insertPlayer: @Sendable (InsertPlayerRequest) -> EitherIO<Error, Player>
+  public var insertPushToken: @Sendable (InsertPushTokenRequest) -> EitherIO<Error, Void>
+  public var insertSharedGame: @Sendable (CompletedGame, Player) -> EitherIO<Error, SharedGame>
+  public var migrate: @Sendable () -> EitherIO<Error, Void>
+  public var shutdown: @Sendable () -> EitherIO<Error, Void>
   public var startDailyChallenge:
-    (DailyChallenge.Id, Player.Id) -> EitherIO<Error, DailyChallengePlay>
-  public var submitLeaderboardScore: (SubmitLeaderboardScore) -> EitherIO<Error, LeaderboardScore>
-  public var updateAppleReceipt: (Player.Id, AppleVerifyReceiptResponse) -> EitherIO<Error, Void>
-  public var updatePlayer: (UpdatePlayerRequest) -> EitherIO<Error, Player>
+    @Sendable (DailyChallenge.Id, Player.Id) -> EitherIO<Error, DailyChallengePlay>
+  public var submitLeaderboardScore: @Sendable (SubmitLeaderboardScore) -> EitherIO<Error, LeaderboardScore>
+  public var updateAppleReceipt: @Sendable (Player.Id, AppleVerifyReceiptResponse) -> EitherIO<Error, Void>
+  public var updatePlayer: @Sendable (UpdatePlayerRequest) -> EitherIO<Error, Player>
   public var updatePushSetting:
-    (Player.Id, PushNotificationContent.CodingKeys, Bool) -> EitherIO<Error, Void>
+    @Sendable (Player.Id, PushNotificationContent.CodingKeys, Bool) -> EitherIO<Error, Void>
 
   public init(
-    completeDailyChallenge: @escaping (DailyChallenge.Id, Player.Id) -> EitherIO<
+    completeDailyChallenge: @escaping @Sendable (DailyChallenge.Id, Player.Id) -> EitherIO<
       Error, DailyChallengePlay
     >,
-    createTodaysDailyChallenge: @escaping (CreateTodaysDailyChallengeRequest) -> EitherIO<
+    createTodaysDailyChallenge: @escaping @Sendable (CreateTodaysDailyChallengeRequest) -> EitherIO<
       Error, DailyChallenge
     >,
-    fetchActiveDailyChallengeArns: @escaping () -> EitherIO<Error, [DailyChallengeArn]>,
-    fetchAppleReceipt: @escaping (Player.Id) -> EitherIO<Error, AppleReceipt?>,
-    fetchDailyChallengeById: @escaping (DailyChallenge.Id) -> EitherIO<Error, DailyChallenge>,
-    fetchDailyChallengeHistory: @escaping (DailyChallengeHistoryRequest) -> EitherIO<
+    fetchActiveDailyChallengeArns: @escaping @Sendable () -> EitherIO<Error, [DailyChallengeArn]>,
+    fetchAppleReceipt: @escaping @Sendable (Player.Id) -> EitherIO<Error, AppleReceipt?>,
+    fetchDailyChallengeById: @escaping @Sendable (DailyChallenge.Id) -> EitherIO<Error, DailyChallenge>,
+    fetchDailyChallengeHistory: @escaping @Sendable (DailyChallengeHistoryRequest) -> EitherIO<
       Error, [DailyChallengeHistoryResponse.Result]
     >,
-    fetchDailyChallengeReport: @escaping (DailyChallengeReportRequest) -> EitherIO<
+    fetchDailyChallengeReport: @escaping @Sendable (DailyChallengeReportRequest) -> EitherIO<
       Error, [DailyChallengeReportResult]
     >,
-    fetchDailyChallengeResult: @escaping (DailyChallengeRankRequest) -> EitherIO<
+    fetchDailyChallengeResult: @escaping @Sendable (DailyChallengeRankRequest) -> EitherIO<
       Error, DailyChallengeResult
     >,
-    fetchDailyChallengeResults: @escaping (DailyChallengeResultsRequest) -> EitherIO<
+    fetchDailyChallengeResults: @escaping @Sendable (DailyChallengeResultsRequest) -> EitherIO<
       Error, [FetchDailyChallengeResultsResponse.Result]
     >,
-    fetchLeaderboardSummary: @escaping (FetchLeaderboardSummaryRequest) -> EitherIO<
+    fetchLeaderboardSummary: @escaping @Sendable (FetchLeaderboardSummaryRequest) -> EitherIO<
       Error, LeaderboardScoreResult.Rank
     >,
-    fetchLeaderboardWeeklyRanks: @escaping (Language, Player) -> EitherIO<
+    fetchLeaderboardWeeklyRanks: @escaping @Sendable (Language, Player) -> EitherIO<
       Error, [FetchWeekInReviewResponse.Rank]
     >,
-    fetchLeaderboardWeeklyWord: @escaping (Language, Player) -> EitherIO<
+    fetchLeaderboardWeeklyWord: @escaping @Sendable (Language, Player) -> EitherIO<
       Error, FetchWeekInReviewResponse.Word?
     >,
-    fetchPlayerByAccessToken: @escaping (AccessToken) -> EitherIO<Error, Player?>,
-    fetchPlayerByDeviceId: @escaping (DeviceId) -> EitherIO<Error, Player?>,
-    fetchPlayerByGameCenterLocalPlayerId: @escaping (GameCenterLocalPlayerId) -> EitherIO<
+    fetchPlayerByAccessToken: @escaping @Sendable (AccessToken) -> EitherIO<Error, Player?>,
+    fetchPlayerByDeviceId: @escaping @Sendable (DeviceId) -> EitherIO<Error, Player?>,
+    fetchPlayerByGameCenterLocalPlayerId: @escaping @Sendable (GameCenterLocalPlayerId) -> EitherIO<
       Error, Player?
     >,
-    fetchRankedLeaderboardScores: @escaping (FetchLeaderboardRequest) -> EitherIO<
+    fetchRankedLeaderboardScores: @escaping @Sendable (FetchLeaderboardRequest) -> EitherIO<
       Error, [FetchLeaderboardResponse.Entry]
     >,
-    fetchSharedGame: @escaping (SharedGame.Code) -> EitherIO<Error, SharedGame>,
-    fetchTodaysDailyChallenges: @escaping (Language) -> EitherIO<Error, [DailyChallenge]>,
-    fetchVocabLeaderboard: @escaping (Language, Player, TimeScope) -> EitherIO<
+    fetchSharedGame: @escaping @Sendable (SharedGame.Code) -> EitherIO<Error, SharedGame>,
+    fetchTodaysDailyChallenges: @escaping @Sendable (Language) -> EitherIO<Error, [DailyChallenge]>,
+    fetchVocabLeaderboard: @escaping @Sendable (Language, Player, TimeScope) -> EitherIO<
       Error, [FetchVocabLeaderboardResponse.Entry]
     >,
-    fetchVocabLeaderboardWord: @escaping (Word.Id) -> EitherIO<Error, FetchVocabWordResponse>,
-    insertPlayer: @escaping (InsertPlayerRequest) -> EitherIO<Error, Player>,
-    insertPushToken: @escaping (InsertPushTokenRequest) -> EitherIO<Error, Void>,
-    insertSharedGame: @escaping (CompletedGame, Player) -> EitherIO<Error, SharedGame>,
-    migrate: @escaping () -> EitherIO<Error, Void>,
-    shutdown: @escaping () -> EitherIO<Error, Void>,
-    startDailyChallenge: @escaping (DailyChallenge.Id, Player.Id) -> EitherIO<
+    fetchVocabLeaderboardWord: @escaping @Sendable (Word.Id) -> EitherIO<Error, FetchVocabWordResponse>,
+    insertPlayer: @escaping @Sendable (InsertPlayerRequest) -> EitherIO<Error, Player>,
+    insertPushToken: @escaping @Sendable (InsertPushTokenRequest) -> EitherIO<Error, Void>,
+    insertSharedGame: @escaping @Sendable (CompletedGame, Player) -> EitherIO<Error, SharedGame>,
+    migrate: @escaping @Sendable () -> EitherIO<Error, Void>,
+    shutdown: @escaping @Sendable () -> EitherIO<Error, Void>,
+    startDailyChallenge: @escaping @Sendable (DailyChallenge.Id, Player.Id) -> EitherIO<
       Error, DailyChallengePlay
     >,
-    submitLeaderboardScore: @escaping (SubmitLeaderboardScore) -> EitherIO<Error, LeaderboardScore>,
-    updateAppleReceipt: @escaping (Player.Id, AppleVerifyReceiptResponse) -> EitherIO<Error, Void>,
-    updatePlayer: @escaping (UpdatePlayerRequest) -> EitherIO<Error, Player>,
-    updatePushSetting: @escaping (Player.Id, PushNotificationContent.CodingKeys, Bool) -> EitherIO<
+    submitLeaderboardScore: @escaping @Sendable (SubmitLeaderboardScore) -> EitherIO<Error, LeaderboardScore>,
+    updateAppleReceipt: @escaping @Sendable (Player.Id, AppleVerifyReceiptResponse) -> EitherIO<Error, Void>,
+    updatePlayer: @escaping @Sendable (UpdatePlayerRequest) -> EitherIO<Error, Player>,
+    updatePushSetting: @escaping @Sendable (Player.Id, PushNotificationContent.CodingKeys, Bool) -> EitherIO<
       Error, Void
     >
   ) {
@@ -269,7 +269,7 @@ public struct DatabaseClient {
     }
   }
 
-  public struct InsertPlayerRequest: Equatable {
+  public struct InsertPlayerRequest: Equatable, Sendable {
     public var deviceId: DeviceId
     public var displayName: String?
     public var gameCenterLocalPlayerId: GameCenterLocalPlayerId?

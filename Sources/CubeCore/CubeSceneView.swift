@@ -39,7 +39,7 @@ public class CubeSceneView: SCNView, UIGestureRecognizerDelegate {
       self.selectedWordString = selectedWordString
     }
 
-    public struct NubState: Equatable {
+    public struct NubState: Equatable, Sendable {
       public var duration: TimeInterval
       public var location: Location
       public var isPressed: Bool
@@ -54,7 +54,7 @@ public class CubeSceneView: SCNView, UIGestureRecognizerDelegate {
         self.isPressed = isPressed
       }
 
-      public enum Location: Equatable {
+      public enum Location: Equatable, Sendable {
         case face(IndexedCubeFace)
         case offScreenBottom
         case offScreenRight

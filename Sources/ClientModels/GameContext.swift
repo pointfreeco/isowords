@@ -3,7 +3,7 @@ import SharedModels
 
 @CasePathable
 @dynamicMemberLookup
-public enum GameContext: Codable, Equatable {
+public enum GameContext: Codable, Equatable, Sendable {
   case dailyChallenge(DailyChallenge.Id)
   case shared(SharedGame.Code)
   case solo

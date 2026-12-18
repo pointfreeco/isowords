@@ -4,19 +4,19 @@ import Tagged
 public typealias EndpointArn = Tagged<((), endpointArn: ()), String>
 public typealias PlatformArn = Tagged<((), platformArn: ()), String>
 
-public struct SnsClient {
+public struct SnsClient: Sendable {
   public var createPlatformEndpoint:
-    (CreatePlatformRequest) -> EitherIO<Error, CreatePlatformEndpointResponse>
-  public var deleteEndpoint: (EndpointArn) -> EitherIO<Error, DeleteEndpointResponse>
+    @Sendable (CreatePlatformRequest) -> EitherIO<Error, CreatePlatformEndpointResponse>
+  public var deleteEndpoint: @Sendable (EndpointArn) -> EitherIO<Error, DeleteEndpointResponse>
   public var _publish:
-    (_ targetArn: EndpointArn, _ payload: AnyEncodable) -> EitherIO<Error, PublishResponse>
+    @Sendable (_ targetArn: EndpointArn, _ payload: AnyEncodable) -> EitherIO<Error, PublishResponse>
 
   public init(
-    createPlatformEndpoint: @escaping (CreatePlatformRequest) -> EitherIO<
+    createPlatformEndpoint: @escaping @Sendable (CreatePlatformRequest) -> EitherIO<
       Error, CreatePlatformEndpointResponse
     >,
-    deleteEndpoint: @escaping (EndpointArn) -> EitherIO<Error, DeleteEndpointResponse>,
-    publish: @escaping (_ targetArn: EndpointArn, _ payload: AnyEncodable) -> EitherIO<
+    deleteEndpoint: @escaping @Sendable (EndpointArn) -> EitherIO<Error, DeleteEndpointResponse>,
+    publish: @escaping @Sendable (_ targetArn: EndpointArn, _ payload: AnyEncodable) -> EitherIO<
       Error, PublishResponse
     >
   ) {

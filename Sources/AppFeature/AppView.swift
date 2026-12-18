@@ -11,7 +11,7 @@ import Styleguide
 import SwiftUI
 
 @Reducer
-public struct AppReducer {
+public struct AppReducer: Sendable {
   @Reducer
   public enum Destination {
     case game(Game)
@@ -19,7 +19,7 @@ public struct AppReducer {
   }
 
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     public var appDelegate: AppDelegateReducer.State
     @Presents public var destination: Destination.State?
     public var home: Home.State
@@ -296,7 +296,7 @@ public struct AppReducer {
   }
 }
 
-extension AppReducer.Destination.State: Equatable {}
+extension AppReducer.Destination.State: Equatable, Sendable {}
 
 public struct AppView: View {
   let store: StoreOf<AppReducer>

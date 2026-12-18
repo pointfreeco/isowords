@@ -3,7 +3,7 @@ import Foundation
 import SharedModels
 import Tagged
 
-public struct TurnBasedContext: Equatable {
+public struct TurnBasedContext: Equatable, Sendable {
   public var localPlayer: LocalPlayer
   public var match: TurnBasedMatch
   public var metadata: TurnBasedMatchData.Metadata

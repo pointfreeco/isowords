@@ -14,7 +14,7 @@ extension ApiClient: DependencyKey {
 
   public static func live(
     baseUrl defaultBaseUrl: URL = URL(string: "http://localhost:9876")!,
-    sha256: @escaping (Data) -> Data
+    sha256: @escaping @Sendable (Data) -> Data
   ) -> Self {
     #if DEBUG
       let baseUrl = UserDefaults.standard.url(forKey: baseUrlKey) ?? defaultBaseUrl

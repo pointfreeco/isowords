@@ -8,14 +8,14 @@ import IssueReporting
   import FoundationNetworking
 #endif
 
-public struct ItunesClient {
+public struct ItunesClient: Sendable {
   public var verify:
-    (Data, AppleVerifyReceiptResponse.Environment) -> EitherIO<
+    @Sendable (Data, AppleVerifyReceiptResponse.Environment) -> EitherIO<
       Error, (AppleVerifyReceiptResponse, Data)
     >
 
   public init(
-    verify: @escaping (Data, AppleVerifyReceiptResponse.Environment) -> EitherIO<
+    verify: @escaping @Sendable (Data, AppleVerifyReceiptResponse.Environment) -> EitherIO<
       Error, (AppleVerifyReceiptResponse, Data)
     >
   ) {

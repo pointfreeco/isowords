@@ -3,6 +3,7 @@ import SceneKit
 import SharedModels
 import SwiftUI
 
+@MainActor
 public class CubeNode: SCNNode {
   public struct ViewState: Equatable {
     public var cubeShakeStartedAt: Date?

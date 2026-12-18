@@ -37,4 +37,4 @@ extension DictionaryClient {
   }
 }
 
-private var words: [Language: Set<String>] = [:]
+nonisolated(unsafe) private var words: [Language: Set<String>] = [:]

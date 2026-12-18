@@ -3,8 +3,8 @@ import DependenciesMacros
 import Foundation
 
 @DependencyClient
-public struct DeviceIdentifier {
-  public var id: () -> UUID = { UUID() }
+public struct DeviceIdentifier: Sendable {
+  public var id: @Sendable () -> UUID = { UUID() }
 }
 
 extension DependencyValues {

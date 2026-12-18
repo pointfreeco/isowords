@@ -1,4 +1,4 @@
-public final class AsyncStreamProducer<Element> {
+public final class AsyncStreamProducer<Element: Sendable> {
   public private(set) var continuation = Continuation()
 
   public init() {}

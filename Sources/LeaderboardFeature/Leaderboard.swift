@@ -6,7 +6,7 @@ import SharedModels
 import SwiftUI
 import UserSettingsClient
 
-public enum LeaderboardScope: CaseIterable, Equatable {
+public enum LeaderboardScope: CaseIterable, Equatable, Sendable {
   case games
   case vocab
 
@@ -30,14 +30,14 @@ public enum LeaderboardScope: CaseIterable, Equatable {
 }
 
 @Reducer
-public struct Leaderboard {
+public struct Leaderboard: Sendable {
   @Reducer
   public enum Destination {
     case cubePreview(CubePreview)
   }
 
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     @Presents public var destination: Destination.State?
     public var scope: LeaderboardScope = .games
     public var solo: LeaderboardResults<TimeScope>.State = .init(timeScope: .lastWeek)
@@ -142,7 +142,7 @@ public struct Leaderboard {
   }
 }
 
-extension Leaderboard.Destination.State: Equatable {}
+extension Leaderboard.Destination.State: Equatable, Sendable {}
 
 public struct LeaderboardView: View {
   @Environment(\.colorScheme) var colorScheme

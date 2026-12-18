@@ -3,7 +3,7 @@ import Foundation
 
 extension UserDefaultsClient: DependencyKey {
   public static let liveValue: Self = {
-    let defaults = { UserDefaults(suiteName: "group.isowords")! }
+    let defaults: @Sendable () -> UserDefaults = { UserDefaults(suiteName: "group.isowords")! }
     return Self(
       boolForKey: { defaults().bool(forKey: $0) },
       dataForKey: { defaults().data(forKey: $0) },

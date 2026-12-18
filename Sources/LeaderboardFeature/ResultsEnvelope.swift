@@ -1,6 +1,6 @@
 import Foundation
 
-public struct ResultEnvelope: Equatable {
+public struct ResultEnvelope: Equatable, Sendable {
   public var outOf: Int
   public var results: [Result]
 
@@ -12,7 +12,7 @@ public struct ResultEnvelope: Equatable {
     self.results = results
   }
 
-  public struct Result: Equatable, Identifiable {
+  public struct Result: Equatable, Identifiable, Sendable {
     public var denseRank: Int
     public var id: UUID
     public var isYourScore: Bool

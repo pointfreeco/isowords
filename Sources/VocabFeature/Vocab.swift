@@ -4,14 +4,14 @@ import LocalDatabaseClient
 import SwiftUI
 
 @Reducer
-public struct Vocab: Reducer {
+public struct Vocab: Reducer, Sendable {
   @Reducer
   public enum Destination {
     case cubePreview(CubePreview)
   }
 
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     @Presents var destination: Destination.State?
     var isAnimationReduced: Bool
     var vocab: LocalDatabaseClient.Vocab?
@@ -110,7 +110,7 @@ public struct Vocab: Reducer {
   }
 }
 
-extension Vocab.Destination.State: Equatable {}
+extension Vocab.Destination.State: Equatable, Sendable {}
 
 public struct VocabView: View {
   @Bindable var store: StoreOf<Vocab>

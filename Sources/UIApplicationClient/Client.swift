@@ -2,9 +2,9 @@ import DependenciesMacros
 import UIKit
 
 @DependencyClient
-public struct UIApplicationClient {
+public struct UIApplicationClient: Sendable {
   // TODO: Should these endpoints be merged and `@MainActor`? Should `Reducer` be `@MainActor`?
-  public var alternateIconName: () -> String?
+  public var alternateIconName: @Sendable () -> String?
   public var alternateIconNameAsync: @Sendable () async -> String?
   public var open: @Sendable (URL, [UIApplication.OpenExternalURLOptionsKey: Any]) async -> Bool = {
     _, _ in false

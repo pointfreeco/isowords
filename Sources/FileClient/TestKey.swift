@@ -21,7 +21,7 @@ extension FileClient {
     save: { _, _ in }
   )
 
-  public mutating func override<A: Encodable>(load file: String, _ data: A) {
+  public mutating func override<A: Encodable & Sendable>(load file: String, _ data: A) {
     let fulfill = expectation(description: "FileClient.load(\(file))")
     self.load = { @Sendable[self] in
       if $0 == file {

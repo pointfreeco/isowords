@@ -1,7 +1,7 @@
 import DependenciesMacros
 
 @DependencyClient
-public struct AudioPlayerClient {
+public struct AudioPlayerClient: Sendable {
   public var load: @Sendable ([Sound]) async -> Void
   public var loop: @Sendable (Sound) async -> Void
   public var play: @Sendable (Sound) async -> Void
@@ -11,7 +11,7 @@ public struct AudioPlayerClient {
   public var setVolume: @Sendable (Sound, Float) async -> Void
   public var stop: @Sendable (Sound) async -> Void
 
-  public struct Sound: Hashable {
+  public struct Sound: Hashable, Sendable {
     public let category: Category
     public let name: String
 
@@ -20,7 +20,7 @@ public struct AudioPlayerClient {
       self.name = name
     }
 
-    public enum Category: Hashable {
+    public enum Category: Hashable, Sendable {
       case music
       case soundEffect
     }

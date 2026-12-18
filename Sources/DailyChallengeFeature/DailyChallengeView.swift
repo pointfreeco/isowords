@@ -10,18 +10,18 @@ import Styleguide
 import SwiftUI
 
 @Reducer
-public struct DailyChallengeReducer {
+public struct DailyChallengeReducer: Sendable {
   @Reducer
   public enum Destination {
     case alert(AlertState<Alert>)
     case notificationsAuthAlert(NotificationsAuthAlert)
     case results(DailyChallengeResults)
 
-    public enum Alert: Equatable {}
+    public enum Alert: Equatable, Sendable {}
   }
 
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     public var dailyChallenges: [FetchTodaysDailyChallengeResponse]
     @Presents public var destination: Destination.State?
     public var gameModeIsLoading: GameMode?
@@ -199,7 +199,7 @@ public struct DailyChallengeReducer {
   }
 }
 
-extension DailyChallengeReducer.Destination.State: Equatable {}
+extension DailyChallengeReducer.Destination.State: Equatable, Sendable {}
 
 extension AlertState where Action == DailyChallengeReducer.Destination.Alert {
   static func alreadyPlayed(nextStartsAt: Date) -> Self {
@@ -426,7 +426,7 @@ extension DailyChallengeView.ButtonState {
   }
 }
 
-private let relativeFormatter = RelativeDateTimeFormatter()
+nonisolated(unsafe) private let relativeFormatter = RelativeDateTimeFormatter()
 
 private struct ReminderBell: View {
   @State var shake = false

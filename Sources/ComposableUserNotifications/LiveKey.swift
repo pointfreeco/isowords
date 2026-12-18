@@ -9,7 +9,7 @@ extension UserNotificationClient: DependencyKey {
       AsyncStream { continuation in
         let delegate = Delegate(continuation: continuation)
         UNUserNotificationCenter.current().delegate = delegate
-        continuation.onTermination = { _ in
+        continuation.onTermination = { [delegate = UncheckedSendable(delegate)] _ in
           _ = delegate
         }
       }
@@ -64,7 +64,9 @@ extension UserNotificationClient {
       withCompletionHandler completionHandler: @escaping () -> Void
     ) {
       self.continuation.yield(
-        .didReceiveResponse(.init(rawValue: response)) { completionHandler() }
+        .didReceiveResponse(.init(rawValue: response)) {
+          [completionHandler = UncheckedSendable(completionHandler)] in completionHandler.value()
+        }
       )
     }
 
@@ -84,7 +86,9 @@ extension UserNotificationClient {
         @escaping (UNNotificationPresentationOptions) -> Void
     ) {
       self.continuation.yield(
-        .willPresentNotification(.init(rawValue: notification)) { completionHandler($0) }
+        .willPresentNotification(.init(rawValue: notification)) {
+          [completionHandler = UncheckedSendable(completionHandler)] in completionHandler.value($0)
+        }
       )
     }
   }

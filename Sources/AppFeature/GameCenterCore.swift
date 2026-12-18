@@ -13,7 +13,7 @@ public enum GameCenterAction {
 }
 
 @Reducer
-public struct GameCenterLogic {
+public struct GameCenterLogic: Sendable {
   @Dependency(\.apiClient.currentPlayer) var currentPlayer
   @Dependency(\.gameCenter) var gameCenter
   @Dependency(\.mainRunLoop.now.date) var now

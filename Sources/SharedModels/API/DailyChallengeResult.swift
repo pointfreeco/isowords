@@ -1,4 +1,4 @@
-public struct DailyChallengeResult: Codable, Equatable {
+public struct DailyChallengeResult: Codable, Equatable, Sendable {
   public var outOf: Int
   public var rank: Int?
   public var score: Int?

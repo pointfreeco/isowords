@@ -1,6 +1,6 @@
 import Build
 
-public struct Changelog: Codable, Hashable {
+public struct Changelog: Codable, Hashable, Sendable {
   public var changes: [Change]
 
   public init(
@@ -9,7 +9,7 @@ public struct Changelog: Codable, Hashable {
     self.changes = changes
   }
 
-  public struct Change: Codable, Hashable {
+  public struct Change: Codable, Hashable, Sendable {
     public var build: Build.Number
     public var log: String
     public var version: String

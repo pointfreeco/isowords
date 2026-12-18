@@ -1,7 +1,7 @@
 import Foundation
 import Tagged
 
-public struct FetchDailyChallengeResultsResponse: Codable, Equatable {
+public struct FetchDailyChallengeResultsResponse: Codable, Equatable, Sendable {
   public var results: [Result]
 
   public init(
@@ -10,7 +10,7 @@ public struct FetchDailyChallengeResultsResponse: Codable, Equatable {
     self.results = results
   }
 
-  public struct Result: Codable, Equatable {
+  public struct Result: Codable, Equatable, Sendable {
     public var isSupporter: Bool
     public var isYourScore: Bool
     public var outOf: Int

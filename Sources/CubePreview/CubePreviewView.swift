@@ -10,9 +10,9 @@ import SwiftUI
 import UserSettingsClient
 
 @Reducer
-public struct CubePreview {
+public struct CubePreview: Sendable {
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     var cubes: Puzzle
     var enableGyroMotion: Bool
     var isAnimationReduced: Bool

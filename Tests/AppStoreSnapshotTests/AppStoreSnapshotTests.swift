@@ -22,13 +22,14 @@ struct SnapshotConfig {
   let viewImageConfig: ViewImageConfig
 }
 
-let appStoreViewConfigs: [String: SnapshotConfig] = [
+nonisolated(unsafe) let appStoreViewConfigs: [String: SnapshotConfig] = [
   "iPhone_5_5": .init(adaptiveSize: .medium, deviceState: .phone, viewImageConfig: .iPhone8Plus),
   "iPhone_6_5": .init(adaptiveSize: .large, deviceState: .phone, viewImageConfig: .iPhoneXsMax),
   "iPad_12_9": .init(
     adaptiveSize: .large, deviceState: .pad, viewImageConfig: .iPadPro12_9(.portrait)),
 ]
 
+@MainActor
 class AppStoreSnapshotTests: XCTestCase {
   override func invokeTest() {
     withSnapshotTesting(diffTool: .ksdiff) {

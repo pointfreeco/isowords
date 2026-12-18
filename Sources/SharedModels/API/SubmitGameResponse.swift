@@ -49,10 +49,10 @@ public enum SubmitGameResponse: Codable, Equatable {
   }
 }
 
-public struct LeaderboardScoreResult: Codable, Equatable {
+public struct LeaderboardScoreResult: Codable, Equatable, Sendable {
   public let ranks: [String: Rank]
 
-  public struct Rank: Codable, Equatable {
+  public struct Rank: Codable, Equatable, Sendable {
     public let outOf: Int
     public let rank: Int
 

@@ -65,6 +65,9 @@ public struct BottomMenuState<Action> {
 extension BottomMenuState: Equatable where Action: Equatable {}
 extension BottomMenuState.Button: Equatable where Action: Equatable {}
 extension BottomMenuState.MenuAction: Equatable where Action: Equatable {}
+extension BottomMenuState: Sendable where Action: Sendable {}
+extension BottomMenuState.Button: Sendable where Action: Sendable {}
+extension BottomMenuState.MenuAction: Sendable where Action: Sendable {}
 extension BottomMenuState: _EphemeralState {
   public static var actionType: Any.Type { Action.self }
 }
@@ -140,7 +143,7 @@ extension BottomMenuState.Button {
   @Reducer
   private struct BottomMenuReducer {
     @ObservableState
-    struct State: Equatable {
+    struct State: Equatable, Sendable {
       @Presents var bottomMenu: BottomMenuState<Action.BottomMenu>?
     }
 

@@ -41,7 +41,7 @@ var turnBasedAppStoreView: AnyView {
     moves: moves,
     optimisticallySelectedFace: nil,
     secondsPlayed: 60 * 30,
-    selectedWord: (/Move.MoveType.playedWord).extract(from: vocab.moves[vocab.moveIndex].type)
+    selectedWord: vocab.moves[vocab.moveIndex].type[case: \.playedWord]
     ?? [],
     selectedWordIsValid: true,
     wordSubmit: WordSubmitButtonFeature.ButtonState()

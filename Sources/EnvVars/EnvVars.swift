@@ -2,7 +2,7 @@ import Foundation
 import SnsClient
 import Tagged
 
-public struct EnvVars: Codable {
+public struct EnvVars: Codable, Sendable {
   public var appEnv: AppEnv
   public var awsAccessKeyId: String
   public var awsPlatformApplicationArn: PlatformArn
@@ -56,7 +56,7 @@ public struct EnvVars: Codable {
     case _secrets = "SECRETS"
   }
 
-  public enum AppEnv: String, Codable {
+  public enum AppEnv: String, Codable, Sendable {
     case development
     case production
     case staging

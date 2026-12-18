@@ -13,9 +13,9 @@ import UIApplicationClient
 import UserDefaultsClient
 
 @Reducer
-public struct Onboarding {
+public struct Onboarding: Sendable {
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     @Presents public var alert: AlertState<Action.Alert>?
     public var game: Game.State
     public var presentationStyle: PresentationStyle
@@ -52,13 +52,13 @@ public struct Onboarding {
       return viewState
     }
 
-    public enum PresentationStyle {
+    public enum PresentationStyle: Sendable {
       case demo
       case firstLaunch
       case help
     }
 
-    public enum Step: Int, CaseIterable, Comparable, Equatable {
+    public enum Step: Int, CaseIterable, Comparable, Equatable, Sendable {
       case step1_Welcome
       case step2_FindWordsOnCube
       case step3_ConnectLettersTouching
@@ -166,7 +166,7 @@ public struct Onboarding {
     case task
 
     @CasePathable
-    public enum Alert {
+    public enum Alert: Sendable {
       case skipButtonTapped
     }
 

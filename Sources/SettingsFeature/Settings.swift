@@ -10,14 +10,14 @@ import StoreKit
 import UIApplicationClient
 import UserSettingsClient
 
-public struct DeveloperSettings: Equatable {
+public struct DeveloperSettings: Equatable, Sendable {
   public var currentBaseUrl: BaseUrl
 
   public init(currentBaseUrl: BaseUrl = .production) {
     self.currentBaseUrl = currentBaseUrl
   }
 
-  public enum BaseUrl: String, CaseIterable {
+  public enum BaseUrl: String, CaseIterable, Sendable {
     case localhost = "http://localhost:9876"
     case localhostTunnel = "https://pointfreeco-localhost.ngrok.io"
     case production = "https://www.isowords.xyz"
@@ -41,9 +41,9 @@ public struct DeveloperSettings: Equatable {
 }
 
 @Reducer
-public struct Settings {
+public struct Settings: Sendable {
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     @Presents public var alert: AlertState<Action.Alert>?
     public var buildNumber: Build.Number?
     public var developer: DeveloperSettings
@@ -103,7 +103,7 @@ public struct Settings {
     case userNotificationAuthorizationResponse(Result<Bool, Error>)
     case userNotificationSettingsResponse(UserNotificationClient.Notification.Settings)
 
-    public enum Alert: Equatable {
+    public enum Alert: Equatable, Sendable {
       case openSettingButtonTapped
     }
   }

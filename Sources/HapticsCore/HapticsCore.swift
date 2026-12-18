@@ -22,7 +22,7 @@ private struct Haptics<Base: Reducer, Trigger: Equatable> {
   var body: some ReducerOf<Base> {
     self.base.onChange(of: self.trigger) { _, state in
       guard self.isEnabled(state) else { return .none }
-      return .run { _ in await self.feedbackGenerator.selectionChanged() }
+      return .run { [feedbackGenerator] _ in await feedbackGenerator.selectionChanged() }
     }
   }
 }

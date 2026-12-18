@@ -44,5 +44,5 @@ func planeColor(
   }
 }
 
-private var textGeometries: [String: SCNGeometry] = [:]
-private var planeGeometries: [UIColor: SCNGeometry] = [:]
+nonisolated(unsafe) private var textGeometries: [String: SCNGeometry] = [:]
+nonisolated(unsafe) private var planeGeometries: [UIColor: SCNGeometry] = [:]

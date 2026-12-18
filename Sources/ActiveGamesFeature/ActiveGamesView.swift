@@ -7,7 +7,7 @@ import Styleguide
 import SwiftUI
 
 @ObservableState
-public struct ActiveGamesState: Equatable {
+public struct ActiveGamesState: Equatable, Sendable {
   public var savedGames: SavedGamesState
   public var turnBasedMatches: [ActiveTurnBasedMatch]
 
@@ -206,6 +206,7 @@ extension InProgressGame {
   }
 }
 
+@MainActor
 private func activeTurnBasedGameView(
   match: ActiveTurnBasedMatch
 ) -> some View {
@@ -334,7 +335,7 @@ struct ActiveGameButtonStyle: ButtonStyle {
   }
 }
 
-private let relativeDateFormatter = RelativeDateTimeFormatter()
+nonisolated(unsafe) private let relativeDateFormatter = RelativeDateTimeFormatter()
 
 #if DEBUG
   import Overture

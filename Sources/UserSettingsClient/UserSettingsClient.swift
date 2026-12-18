@@ -3,7 +3,7 @@ import Dependencies
 import UIKit
 
 @dynamicMemberLookup
-public struct UserSettingsClient {
+public struct UserSettingsClient: Sendable {
   public var get: @Sendable () -> UserSettings
   public var set: @Sendable (UserSettings) async -> Void
   public var stream: @Sendable () -> AsyncStream<UserSettings>
@@ -35,7 +35,7 @@ extension UserSettingsClient: DependencyKey {
       ?? UserSettings()
 
     let userSettings = LockIsolated(initialUserSettings)
-    let subject = PassthroughSubject<UserSettings, Never>()
+    nonisolated(unsafe) let subject = PassthroughSubject<UserSettings, Never>()
     return Self(
       get: {
         userSettings.value
@@ -57,7 +57,7 @@ extension UserSettingsClient: DependencyKey {
 
   public static func mock(initialUserSettings: UserSettings = UserSettings()) -> Self {
     let userSettings = LockIsolated<UserSettings>(initialUserSettings)
-    let subject = PassthroughSubject<UserSettings, Never>()
+    nonisolated(unsafe) let subject = PassthroughSubject<UserSettings, Never>()
     return Self(
       get: { userSettings.value },
       set: { updatedUserSettings in

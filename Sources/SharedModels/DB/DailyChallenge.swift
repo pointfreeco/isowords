@@ -1,7 +1,7 @@
 import Foundation
 import Tagged
 
-public struct DailyChallenge: Codable, Equatable {
+public struct DailyChallenge: Codable, Equatable, Sendable {
   public typealias Id = Tagged<Self, UUID>
   public typealias GameNumber = Tagged<(Self, gameNumber: ()), Int>
 

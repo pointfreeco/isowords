@@ -27,10 +27,14 @@ var package = Package(
   ],
   dependencies: [
     .package(url: "https://github.com/apple/swift-crypto", from: "1.1.6"),
-    .package(url: "https://github.com/pointfreeco/swift-case-paths", from: "1.11.1"),
+    .package(
+      url: "https://github.com/pointfreeco/swift-case-paths",
+      from: "1.11.1",
+      traits: ["ThrowingModify"]
+    ),
     .package(
       url: "https://github.com/pointfreeco/swift-composable-architecture",
-      from: "1.27.0",
+      branch: "main",
       traits: ["ComposableArchitecture2Deprecations"]
     ),
     .package(url: "https://github.com/pointfreeco/swift-custom-dump", from: "1.7.3"),
@@ -178,7 +182,7 @@ var package = Package(
       name: "XCTestDebugSupport"
     ),
   ],
-  swiftLanguageModes: [.v5]
+  swiftLanguageModes: [.v6]
 )
 
 // MARK: - client
@@ -1023,6 +1027,7 @@ package.products.append(contentsOf: [
   .library(name: "SnsClientLive", targets: ["SnsClientLive"]),
   .library(name: "VerifyReceiptMiddleware", targets: ["VerifyReceiptMiddleware"]),
 ])
+let serverTargetsStartIndex = package.targets.endIndex
 package.targets.append(contentsOf: [
   .target(
     name: "AppSiteAssociationMiddleware",
@@ -1384,3 +1389,6 @@ package.targets.append(contentsOf: [
     ]
   ),
 ])
+for target in package.targets[serverTargetsStartIndex...] {
+  target.swiftSettings = (target.swiftSettings ?? []) + [.swiftLanguageMode(.v5)]
+}

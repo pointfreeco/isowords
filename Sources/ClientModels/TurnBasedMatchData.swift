@@ -4,7 +4,7 @@ import Foundation
 import SharedModels
 import Tagged
 
-public struct TurnBasedMatchData: Codable, Equatable {
+public struct TurnBasedMatchData: Codable, Equatable, Sendable {
   public var cubes: ArchivablePuzzle
   public var gameMode: GameMode
   public var language: Language
@@ -25,7 +25,7 @@ public struct TurnBasedMatchData: Codable, Equatable {
     self.moves = moves
   }
 
-  public struct Metadata: Codable, Equatable {
+  public struct Metadata: Codable, Equatable, Sendable {
     public var lastOpenedAt: Date?
     public var playerIndexToId: [SharedModels.Move.PlayerIndex: SharedModels.Player.Id]
 

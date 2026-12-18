@@ -10,6 +10,8 @@ public struct AppStorageKey<Value> {
   public let defaultValue: Value
 }
 
+extension AppStorageKey: Sendable where Value: Sendable {}
+
 extension AppStorage {
   public init(_ key: AppStorageKey<Value>, store: UserDefaults? = nil) where Value == Bool {
     self.init(wrappedValue: key.defaultValue, key.key, store: store)

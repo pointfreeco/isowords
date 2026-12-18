@@ -1,19 +1,21 @@
 import Foundation
 
 // NB: Dynamically load XCTest to prevent leaking its symbols into our library code.
-public func expectation(description: String = "") -> () -> Void {
+public func expectation(description: String = "") -> @Sendable () -> Void {
   #if canImport(ObjectiveC)
     guard
-      let currentTestCase = _XCTCurrentTestCase(),
-      let expectation =
-        currentTestCase
+      let _currentTestCase = _XCTCurrentTestCase(),
+      let _expectation =
+        _currentTestCase
         .perform(Selector(("expectationWithDescription:")), with: description)?
         .takeUnretainedValue()
     else {
       return {}
     }
     //  expectation.setValue(false, forKey: "assertForOverFulfill")
-    var isFulfilled = false
+    nonisolated(unsafe) let currentTestCase = _currentTestCase
+    nonisolated(unsafe) let expectation = _expectation
+    nonisolated(unsafe) var isFulfilled = false
     return {
       if !isFulfilled {
         _ = expectation.perform(Selector(("fulfill")))

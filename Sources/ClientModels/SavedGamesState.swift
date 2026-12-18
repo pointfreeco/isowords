@@ -1,4 +1,4 @@
-public struct SavedGamesState: Codable, Equatable {
+public struct SavedGamesState: Codable, Equatable, Sendable {
   public var dailyChallengeUnlimited: InProgressGame?
   public var unlimited: InProgressGame?
 

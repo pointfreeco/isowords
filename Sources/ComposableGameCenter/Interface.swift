@@ -4,7 +4,7 @@ import GameKit
 import Tagged
 
 @DependencyClient
-public struct GameCenterClient {
+public struct GameCenterClient: Sendable {
   public var gameCenterViewController: GameCenterViewControllerClient
   public var localPlayer: LocalPlayerClient
   public var reportAchievements: @Sendable ([GKAchievement]) async throws -> Void
@@ -24,27 +24,27 @@ public struct GameCenterClient {
 }
 
 @DependencyClient
-public struct GameCenterViewControllerClient {
+public struct GameCenterViewControllerClient: Sendable {
   public var present: @Sendable () async -> Void
   public var dismiss: @Sendable () async -> Void
 }
 
 @DependencyClient
-public struct LocalPlayerClient {
+public struct LocalPlayerClient: Sendable {
   public var authenticate: @Sendable () async throws -> Void
   public var listener: @Sendable () -> AsyncStream<ListenerEvent> = { .finished }
   public var localPlayer: @Sendable () -> LocalPlayer = { .mock }
   public var presentAuthenticationViewController: @Sendable () async -> Void
 
   @CasePathable
-  public enum ListenerEvent: Equatable {
+  public enum ListenerEvent: Equatable, Sendable {
     case challenge(ChallengeEvent)
     case invite(InviteEvent)
     case savedGame(SavedGameEvent)
     case turnBased(TurnBasedEvent)
 
     @CasePathable
-    public enum ChallengeEvent: Equatable {
+    public enum ChallengeEvent: Equatable, @unchecked Sendable {
       case didComplete(GKChallenge, issuedByFriend: GKPlayer)
       case didReceive(GKChallenge)
       case issuedChallengeWasCompleted(GKChallenge, byFriend: GKPlayer)
@@ -52,19 +52,19 @@ public struct LocalPlayerClient {
     }
 
     @CasePathable
-    public enum InviteEvent: Equatable {
+    public enum InviteEvent: Equatable, @unchecked Sendable {
       case didAccept(GKInvite)
       case didRequestMatchWithRecipients([GKPlayer])
     }
 
     @CasePathable
-    public enum SavedGameEvent: Equatable {
+    public enum SavedGameEvent: Equatable, @unchecked Sendable {
       case didModifySavedGame(GKSavedGame)
       case hasConflictingSavedGames([GKSavedGame])
     }
 
     @CasePathable
-    public enum TurnBasedEvent: Equatable {
+    public enum TurnBasedEvent: Equatable, @unchecked Sendable {
       case didRequestMatchWithOtherPlayers([GKPlayer])
       case matchEnded(TurnBasedMatch)
       case receivedExchangeCancellation(GKTurnBasedExchange, match: TurnBasedMatch)
@@ -77,7 +77,7 @@ public struct LocalPlayerClient {
 }
 
 @DependencyClient
-public struct TurnBasedMatchClient {
+public struct TurnBasedMatchClient: Sendable {
   public var endMatchInTurn: @Sendable (EndMatchInTurnRequest) async throws -> Void
   public var endTurn: @Sendable (EndTurnRequest) async throws -> Void
   public var load: @Sendable (TurnBasedMatch.Id) async throws -> TurnBasedMatch

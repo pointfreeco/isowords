@@ -4,9 +4,9 @@ import SwiftUI
 import Tagged
 
 @Reducer
-public struct PastGame {
+public struct PastGame: Sendable {
   @ObservableState
-  public struct State: Equatable, Identifiable {
+  public struct State: Equatable, Identifiable, Sendable {
     @Presents public var alert: AlertState<Action.Alert>?
     public var challengeeDisplayName: String
     public var challengerDisplayName: String
@@ -66,7 +66,7 @@ public struct PastGame {
     case rematchResponse(Result<TurnBasedMatch, Error>)
     case tappedRow
 
-    public enum Alert: Equatable {
+    public enum Alert: Equatable, Sendable {
     }
 
     @CasePathable

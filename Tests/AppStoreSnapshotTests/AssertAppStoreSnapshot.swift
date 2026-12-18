@@ -1,6 +1,7 @@
 import SnapshotTesting
 import SwiftUI
 
+@MainActor
 func assertAppStoreSnapshots<Description, SnapshotContent>(
   for view: SnapshotContent,
   @ViewBuilder description: @escaping () -> Description,

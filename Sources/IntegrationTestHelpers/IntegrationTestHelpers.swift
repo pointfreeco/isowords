@@ -21,12 +21,12 @@ extension ApiClient {
     actor Session {
       nonisolated let baseUrl: Isolated<URL>
       nonisolated let currentPlayer = Isolated<CurrentPlayerEnvelope?>(nil)
-      private let middleware: Middleware<StatusLineOpen, ResponseEnded, Prelude.Unit, Data>
+      private let middleware: UncheckedSendable<Middleware<StatusLineOpen, ResponseEnded, Prelude.Unit, Data>>
       private let router: ServerRouter
 
       init(
         baseUrl: URL,
-        middleware: @escaping Middleware<StatusLineOpen, ResponseEnded, Prelude.Unit, Data>,
+        middleware: UncheckedSendable<Middleware<StatusLineOpen, ResponseEnded, Prelude.Unit, Data>>,
         router: ServerRouter
       ) {
         self.baseUrl = Isolated(baseUrl)
@@ -42,7 +42,7 @@ extension ApiClient {
           let url = request.url
         else { throw URLError.init(.badURL) }
 
-        let conn = middleware(connection(from: request)).perform()
+        let conn = middleware.value(connection(from: request)).perform()
 
         let response = HTTPURLResponse(
           url: url,
@@ -63,7 +63,7 @@ extension ApiClient {
 
           let envelope = try JSONDecoder().decode(
             CurrentPlayerEnvelope.self,
-            from: middleware(connection(from: request)).perform().data
+            from: middleware.value(connection(from: request)).perform().data
           )
           // Why aren't we assigning the envelope here?
           self.currentPlayer.value = .init(appleReceipt: nil, player: .blob)
@@ -89,7 +89,7 @@ extension ApiClient {
           let url = request.url
         else { throw URLError.init(.badURL) }
 
-        let conn = middleware(connection(from: request)).perform()
+        let conn = middleware.value(connection(from: request)).perform()
 
         let response = HTTPURLResponse(
           url: url,
@@ -110,7 +110,9 @@ extension ApiClient {
       }
     }
 
-    let session = Session(baseUrl: baseUrl, middleware: middleware, router: router)
+    let session = Session(
+      baseUrl: baseUrl, middleware: UncheckedSendable(middleware), router: router
+    )
 
     self.init(
       apiRequest: { try await session.apiRequest(route: $0) },

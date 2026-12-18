@@ -9,9 +9,9 @@ import Tagged
 import UIApplicationClient
 
 @Reducer
-public struct ChangelogReducer {
+public struct ChangelogReducer: Sendable {
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     public var changelog: IdentifiedArrayOf<Change.State>
     public var currentBuild: Build.Number
     public var isRequestInFlight: Bool

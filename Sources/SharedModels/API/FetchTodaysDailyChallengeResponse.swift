@@ -2,7 +2,7 @@ import FirstPartyMocks
 import Foundation
 import Tagged
 
-public struct FetchTodaysDailyChallengeResponse: Codable, Equatable {
+public struct FetchTodaysDailyChallengeResponse: Codable, Equatable, Sendable {
   public var dailyChallenge: DailyChallenge
   public var yourResult: DailyChallengeResult
 
@@ -14,7 +14,7 @@ public struct FetchTodaysDailyChallengeResponse: Codable, Equatable {
     self.yourResult = yourResult
   }
 
-  public struct DailyChallenge: Codable, Equatable {
+  public struct DailyChallenge: Codable, Equatable, Sendable {
     public var endsAt: Date
     public var gameMode: GameMode
     public var id: SharedModels.DailyChallenge.Id

@@ -3,7 +3,7 @@ import DependenciesMacros
 import StoreKit
 
 @DependencyClient
-public struct StoreKitClient {
+public struct StoreKitClient: Sendable {
   public var addPayment: @Sendable (SKPayment) async -> Void
   public var appStoreReceiptURL: @Sendable () -> URL?
   public var isAuthorizedForPayments: @Sendable () -> Bool = { false }
@@ -14,14 +14,14 @@ public struct StoreKitClient {
   public var restoreCompletedTransactions: @Sendable () async -> Void
 
   @CasePathable
-  public enum PaymentTransactionObserverEvent {
+  public enum PaymentTransactionObserverEvent: Sendable {
     case removedTransactions([PaymentTransaction])
     case restoreCompletedTransactionsFailed(Error)
     case restoreCompletedTransactionsFinished(transactions: [PaymentTransaction])
     case updatedTransactions([PaymentTransaction])
   }
 
-  public struct ProductsResponse: Equatable {
+  public struct ProductsResponse: Equatable, Sendable {
     public var invalidProductIdentifiers: [String]
     public var products: [Product]
 
@@ -34,7 +34,7 @@ public struct StoreKitClient {
     }
   }
 
-  public struct Product: Equatable {
+  public struct Product: Equatable, Sendable {
     public var downloadContentLengths: [NSNumber]
     public var downloadContentVersion: String
     public var isDownloadable: Bool
@@ -65,9 +65,9 @@ public struct StoreKitClient {
     }
   }
 
-  public struct PaymentTransaction: Equatable {
+  public struct PaymentTransaction: Equatable, Sendable {
     public var error: NSError?
-    public var _original: () -> PaymentTransaction?
+    public var _original: @Sendable () -> PaymentTransaction?
     public var payment: Payment
     public var rawValue: SKPaymentTransaction?
     public var transactionDate: Date?
@@ -76,7 +76,7 @@ public struct StoreKitClient {
 
     public init(
       error: NSError?,
-      original: @escaping @autoclosure () -> PaymentTransaction?,
+      original: @escaping @autoclosure @Sendable () -> PaymentTransaction?,
       payment: Payment,
       rawValue: SKPaymentTransaction?,
       transactionDate: Date?,
@@ -104,7 +104,7 @@ public struct StoreKitClient {
     }
   }
 
-  public struct Payment: Equatable {
+  public struct Payment: Equatable, Sendable {
     public var applicationUsername: String?
     public var productIdentifier: String
     public var quantity: Int

@@ -5,9 +5,9 @@ import Styleguide
 import SwiftUI
 
 @Reducer
-public struct PastGames {
+public struct PastGames: Sendable {
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     public var pastGames: IdentifiedArrayOf<PastGame.State> = []
   }
 

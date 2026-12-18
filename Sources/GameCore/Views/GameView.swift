@@ -7,7 +7,7 @@ import SwiftUI
 import UpgradeInterstitialFeature
 
 extension AnyTransition {
-  public static let game = move(edge: .bottom)
+  public static var game: AnyTransition { move(edge: .bottom) }
 }
 
 public struct GameView<Content>: View where Content: View {

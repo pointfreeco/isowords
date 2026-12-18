@@ -1,5 +1,5 @@
 {
-  "originHash" : "4ba53bcece7401c20eed69072ed45c49c514435c220c14f8ef3c1ef568a87056",
+  "originHash" : "bbee17637f9777d9f18419244721c31ae4b26613e7f2f2e490a17a6aa39b2df3",
   "pins" : [
     {
       "identity" : "async-kit",
@@ -114,8 +114,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-composable-architecture",
       "state" : {
-        "revision" : "be32229361c456bf5a4edf51b2a9f2eefaf8e998",
-        "version" : "1.27.0"
+        "branch" : "main",
+        "revision" : "499fef4d93b1e486b117c8648851bb5a27962b8a"
       }
     },
     {

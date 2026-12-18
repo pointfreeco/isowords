@@ -1,6 +1,6 @@
 import Foundation
 
-public struct DailyChallengeHistoryResponse: Codable, Equatable {
+public struct DailyChallengeHistoryResponse: Codable, Equatable, Sendable {
   public var results: [Result]
 
   public init(
@@ -9,7 +9,7 @@ public struct DailyChallengeHistoryResponse: Codable, Equatable {
     self.results = results
   }
 
-  public struct Result: Codable, Equatable {
+  public struct Result: Codable, Equatable, Sendable {
     public var createdAt: Date
     public var gameNumber: DailyChallenge.GameNumber
     public var isToday: Bool

@@ -3,7 +3,8 @@ import CasePaths
 import Foundation
 import Tagged
 
-public enum ServerRoute: Equatable {
+@CasePathable
+public enum ServerRoute: Equatable, Sendable {
   case api(Api)
   case appSiteAssociation
   case appStore
@@ -15,10 +16,11 @@ public enum ServerRoute: Equatable {
   case privacyPolicy
   case sharedGame(SharedGame)
 
-  public enum Demo: Equatable {
+  @CasePathable
+  public enum Demo: Equatable, Sendable {
     case submitGame(SubmitRequest)
 
-    public struct SubmitRequest: Codable, Equatable {
+    public struct SubmitRequest: Codable, Equatable, Sendable {
       public let gameMode: GameMode
       public let score: Int
 
@@ -32,7 +34,7 @@ public enum ServerRoute: Equatable {
     }
   }
 
-  public struct Api: Equatable {
+  public struct Api: Equatable, Sendable {
     public let accessToken: AccessToken
     public let isDebug: Bool
     public let route: Route
@@ -59,11 +61,13 @@ public enum ServerRoute: Equatable {
       case sharedGame(SharedGame)
       case verifyReceipt(Data)
 
+      @CasePathable
       public enum DailyChallenge: Equatable, Sendable {
         case results(Results)
         case start(gameMode: GameMode, language: Language)
         case today(language: Language)
 
+        @CasePathable
         public enum Results: Equatable, Sendable {
           case fetch(
             gameMode: GameMode, gameNumber: SharedModels.DailyChallenge.GameNumber?,
@@ -132,17 +136,20 @@ public enum ServerRoute: Equatable {
         }
       }
 
+      @CasePathable
       public enum Leaderboard: Equatable, Sendable {
         case fetch(gameMode: GameMode, language: Language, timeScope: TimeScope)
         case vocab(Vocab)
         case weekInReview(language: Language)
 
+        @CasePathable
         public enum Vocab: Equatable, Sendable {
           case fetch(language: Language, timeScope: TimeScope)
           case fetchWord(wordId: Word.Id)
         }
       }
 
+      @CasePathable
       public enum Push: Equatable, Sendable {
         case register(Register)
         case updateSetting(Setting)
@@ -186,6 +193,7 @@ public enum ServerRoute: Equatable {
         }
       }
 
+      @CasePathable
       public enum SharedGame: Equatable, Sendable {
         case fetch(SharedModels.SharedGame.Code)
         case share(CompletedGame)
@@ -193,7 +201,7 @@ public enum ServerRoute: Equatable {
     }
   }
 
-  public struct AuthenticateRequest: Codable, Equatable {
+  public struct AuthenticateRequest: Codable, Equatable, Sendable {
     public let deviceId: DeviceId
     public let displayName: String?
     public let gameCenterLocalPlayerId: GameCenterLocalPlayerId?
@@ -212,7 +220,8 @@ public enum ServerRoute: Equatable {
     }
   }
 
-  public enum SharedGame: Equatable {
+  @CasePathable
+  public enum SharedGame: Equatable, Sendable {
     case show(SharedModels.SharedGame.Code)
   }
 }

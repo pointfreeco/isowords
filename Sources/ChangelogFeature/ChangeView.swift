@@ -7,7 +7,7 @@ import Tagged
 @Reducer
 public struct Change {
   @ObservableState
-  public struct State: Equatable, Identifiable {
+  public struct State: Equatable, Identifiable, Sendable {
     public var change: Changelog.Change
     public var isExpanded = false
 

@@ -8,7 +8,7 @@ import CasePaths
 
 private let SQLITE_TRANSIENT = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
-public final class Sqlite {
+public final class Sqlite: @unchecked Sendable {
   public private(set) var handle: OpaquePointer?
 
   public init(path: String) throws {

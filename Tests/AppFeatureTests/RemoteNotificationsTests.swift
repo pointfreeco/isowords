@@ -127,31 +127,30 @@ class RemoteNotificationsTests: XCTestCase {
     )
     let response = UserNotificationClient.Notification.Response(notification: notification)
 
-    var notificationPresentationOptions: UNNotificationPresentationOptions?
-    let willPresentNotificationCompletionHandler = { notificationPresentationOptions = $0 }
-
-    var didReceiveResponseCompletionHandlerCalled = false
-    let didReceiveResponseCompletionHandler = { didReceiveResponseCompletionHandlerCalled = true }
+    let notificationPresentationOptions = LockIsolated<UNNotificationPresentationOptions?>(nil)
+    let didReceiveResponseCompletionHandlerCalled = LockIsolated(false)
 
     let task = await store.send(.appDelegate(.didFinishLaunching))
 
     delegate.continuation.yield(
       .willPresentNotification(
         notification,
-        completionHandler: { willPresentNotificationCompletionHandler($0) }
+        completionHandler: { notificationPresentationOptions.setValue($0) }
       )
     )
     await store.receive(\.appDelegate.userNotifications.willPresentNotification)
-    expectNoDifference(notificationPresentationOptions, .banner)
+    expectNoDifference(notificationPresentationOptions.value, .banner)
 
     delegate.continuation.yield(
-      .didReceiveResponse(response, completionHandler: { didReceiveResponseCompletionHandler() })
+      .didReceiveResponse(
+        response, completionHandler: { didReceiveResponseCompletionHandlerCalled.setValue(true) }
+      )
     )
     await store.receive(\.appDelegate.userNotifications.didReceiveResponse) {
       $0.destination = .game(Game.State(inProgressGame: inProgressGame))
       $0.home.savedGames.unlimited = inProgressGame
     }
-    XCTAssert(didReceiveResponseCompletionHandlerCalled)
+    XCTAssert(didReceiveResponseCompletionHandlerCalled.value)
 
     await task.cancel()
   }

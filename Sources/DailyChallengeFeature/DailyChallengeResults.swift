@@ -3,11 +3,12 @@ import ComposableArchitecture
 import LeaderboardFeature
 import SharedModels
 import SwiftUI
+import Tagged
 
 @Reducer
-public struct DailyChallengeResults {
+public struct DailyChallengeResults: Sendable {
   @ObservableState
-  public struct State: Equatable {
+  public struct State: Equatable, Sendable {
     public var history: DailyChallengeHistoryResponse?
     public var leaderboardResults: LeaderboardResults<DailyChallenge.GameNumber?>.State
 
