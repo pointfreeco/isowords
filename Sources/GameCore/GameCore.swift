@@ -169,14 +169,18 @@ public struct Game {
     case turnBasedMatchResponse(Result<TurnBasedMatch, Error>)
   }
 
+  @Dependency(\.apiClient) var apiClient
   @Dependency(\.audioPlayer) var audioPlayer
   @Dependency(\.apiClient.currentPlayer) var currentPlayer
   @Dependency(\.dismiss) var dismiss
   @Dependency(\.dictionary.contains) var dictionaryContains
+  @Dependency(\.feedbackGenerator) var feedbackGenerator
+  @Dependency(\.fileClient) var fileClient
   @Dependency(\.gameCenter) var gameCenter
   @Dependency(\.lowPowerMode) var lowPowerMode
   @Dependency(\.mainQueue) var mainQueue
   @Dependency(\.mainRunLoop) var mainRunLoop
+  @Dependency(\.database.saveGame) var saveGame
   @Dependency(\.serverConfig.config) var serverConfig
   @Dependency(\.userDefaults) var userDefaults
   @Dependency(\.userSettings) var userSettings
@@ -193,7 +197,6 @@ public struct Game {
           && self.dictionaryContains(state.selectedWordString, state.language)
         return .none
       }
-      .filterActionsForYourTurn()
       .ifLet(\.$destination, action: \.destination) {
         Destination.body
           .dependency(\.dismissGame, self.dismiss)
@@ -203,328 +206,335 @@ public struct Game {
 
   @ReducerBuilder<State, Action>
   var core: some Reducer<State, Action> {
-    Reduce { state, action in
-      switch action {
-      case .activeGames:
-        return .none
-
-      case .cancelButtonTapped:
-        state.selectedWord = []
-        return .none
-
-      case let .confirmRemoveCube(index):
-        state.removeCube(at: index, playedAt: self.date())
-        return .none
-
-      case .delayedShowUpgradeInterstitial:
-        state.destination = .upgradeInterstitial(UpgradeInterstitial.State())
-        return .none
-
-      case .destination(.presented(.alert(.forfeitButtonTapped))):
-        guard let match = state.gameContext.turnBased?.match
-        else { return .none }
-
-        return .run { _ in
-          let localPlayer = self.gameCenter.localPlayer.localPlayer()
-          let currentParticipantIsLocalPlayer =
-            match.currentParticipant?.player?.gamePlayerId == localPlayer.gamePlayerId
-
-          if currentParticipantIsLocalPlayer {
-            try await self.gameCenter.turnBasedMatch.endMatchInTurn(
-              .init(
-                for: match.matchId,
-                matchData: match.matchData ?? Data(),
-                localPlayerId: localPlayer.gamePlayerId,
-                localPlayerMatchOutcome: .quit,
-                message: "\(localPlayer.displayName) forfeited the match."
-              )
-            )
-          } else {
-            try await self.gameCenter.turnBasedMatch
-              .participantQuitOutOfTurn(match.matchId)
-          }
-        }
-
-      case let .destination(.presented(.bottomMenu(.confirmRemoveCube(index)))):
-        state.removeCube(at: index, playedAt: self.date())
-        return .none
-
-      case .destination(.presented(.bottomMenu(.exitButtonTapped))):
-        return .run { _ in
-          await self.dismiss(animation: .default)
-        }
-
-      case .destination(.presented(.bottomMenu(.forfeitGameButtonTapped))):
-        state.destination = .alert(
-          AlertState {
-            TextState("Are you sure?")
-          } actions: {
-            ButtonState(role: .cancel) {
-              TextState("Don't forfeit")
-            }
-            ButtonState(role: .destructive, action: .forfeitButtonTapped) {
-              TextState("Yes, forfeit")
-            }
-          } message: {
-            TextState(
-              """
-              Forfeiting will end the game and your opponent will win. Are you sure you want to \
-              forfeit?
-              """
-            )
-          }
-        )
-        return .none
-
-      case .destination(.presented(.bottomMenu(.settingsButtonTapped))):
-        state.destination = .settings(Settings.State())
-        return .none
-
-      case let .destination(.presented(.gameOver(.delegate(.startGame(inProgressGame))))):
-        state = .init(inProgressGame: inProgressGame)
-        return .none
-
-      case .destination:
-        return .none
-
-      case let .doubleTap(index):
-        guard state.selectedWord.count <= 1
-        else { return .none }
-
-        return state.tryToRemoveCube(at: index)
-
-      case .gameCenter:
-        return .none
-
-      case .gameLoaded:
-        state.isGameLoaded = true
-        return .run { send in
-          for await instant in self.mainRunLoop.timer(interval: .seconds(1)) {
-            await send(.timerTick(instant.date))
-          }
-        }
-
-      case let .lowPowerModeChanged(isOn):
-        state.isOnLowPowerMode = isOn
-        return .none
-
-      case .matchesLoaded:
-        return .none
-
-      case .menuButtonTapped:
-        state.destination = .bottomMenu(.gameMenu(state: state))
-        return .none
-
-      case .task:
-        guard !state.isGameOver else { return .none }
-        state.gameCurrentTime = self.date()
-
-        return .run { [gameContext = state.gameContext] send in
-          await withThrowingTaskGroup(of: Void.self) { group in
-            group.addTask {
-              for await isLowPower in await self.lowPowerMode.start() {
-                await send(.lowPowerModeChanged(isLowPower))
-              }
-            }
-
-            if gameContext.is(\.turnBased) {
-              group.addTask {
-                let playedGamesCount = await self.userDefaults
-                  .incrementMultiplayerOpensCount()
-                let isFullGamePurchased = self.currentPlayer()?.appleReceipt != nil
-                guard
-                  !isFullGamePurchased,
-                  shouldShowInterstitial(
-                    gamePlayedCount: playedGamesCount,
-                    gameContext: .init(gameContext: gameContext),
-                    serverConfig: self.serverConfig()
-                  )
-                else { return }
-                try await self.mainRunLoop.sleep(for: .seconds(3))
-                await send(.delayedShowUpgradeInterstitial, animation: .default)
-              }
-            }
-
-            group.addTask {
-              try await self.mainQueue.sleep(for: 0.5)
-              await send(.gameLoaded)
-            }
-
-            group.addTask {
-              for await userSettings in self.userSettings.stream() {
-                await send(.userSettingsUpdated(userSettings))
-              }
-            }
-          }
-          for music in AudioPlayerClient.Sound.allMusic {
-            await self.audioPlayer.stop(music)
-          }
-        }
-
-      case .pan(.began, _):
-        state.isPanning = true
-        return .none
-
-      case let .pan(.changed, .some(panData)):
-        guard panData.normalizedPoint.isAwayFromCorners else { return .none }
-
-        if let lastLetter = state.selectedWord.last,
-          !lastLetter.isTouching(panData.cubeFaceState),
-          !state.selectedWord.contains(panData.cubeFaceState)
-        {
-          return .none
-        }
-
-        if let index = state.selectedWord.firstIndex(of: panData.cubeFaceState) {
-          state.selectedWord.removeSubrange((index + 1)...)
-          return .none
-        } else if state.cubes.isPlayable(
-          side: panData.cubeFaceState.side, index: panData.cubeFaceState.index)
-        {
-          state.selectedWord.append(panData.cubeFaceState)
-          return .none
-        }
-
-        return .none
-
-      case .pan(.cancelled, _), .pan(.ended, .none), .pan(.failed, _):
-        state.isPanning = false
-        state.selectedWord = []
-        return .none
-
-      case .pan:
-        state.isPanning = false
-        return .none
-
-      case .savedGamesLoaded:
-        return .none
-
-      case let .submitButtonTapped(reaction: reaction),
-        let .wordSubmitButton(.delegate(.confirmSubmit(reaction: reaction))):
-
-        let move = Move(
-          playedAt: self.mainRunLoop.now.date,
-          playerIndex: state.gameContext.turnBased?.localPlayerIndex,
-          reactions: zip(state.gameContext.turnBased?.localPlayerIndex, reaction)
-            .map { [$0: $1] },
-          score: state.selectedWordScore,
-          type: .playedWord(state.selectedWord)
-        )
-
-        var cubes = state.cubes
-        let result = verify(
-          move: move,
-          on: &cubes,
-          isValidWord: { self.dictionaryContains($0, state.language) },
-          previousMoves: state.moves
-        )
-        state.cubes = cubes
-
-        defer { state.selectedWord = [] }
-
-        guard result != nil else { return .none }
-
-        state.moves.append(move)
-
-        return .run { [state] _ in
-          await withThrowingTaskGroup(of: Void.self) { group in
-            for face in state.selectedWord where !state.cubes[face.index].isInPlay {
-              group.addTask {
-                try await self.mainQueue
-                  .sleep(for: .milliseconds(removeCubeDelay(index: face.index)))
-                await self.audioPlayer.play(.cubeRemove)
-              }
-            }
-          }
-        }
-
-      case let .tap(.began, face):
-        state.optimisticallySelectedFace = nil
-
-        // If tapping off the cube, deselect everything
-        guard
-          let face = face,
-          state.cubes.isPlayable(side: face.side, index: face.index)
-        else {
-          state.selectedWord = []
-          return .none
-        }
-
-        // If tapping on a previously selected face then we may back up to that selected face
-        if let index = state.selectedWord.firstIndex(of: face) {
-          // If not tapping on the last selected face then optimistically back up the selection to that face
-          if index != state.selectedWord.endIndex - 1 {
-            state.optimisticallySelectedFace = face
-            state.selectedWord.removeSubrange((index + 1)...)
-          }
-        } else {
-          // If tapping on a face not connected to the previously selected face, deselect everything
-          if let lastLetter = state.selectedWord.last,
-            !lastLetter.isTouching(face)
-          {
-            state.selectedWord = []
-          } else {
-            state.optimisticallySelectedFace = face
-            state.selectedWord.append(face)
-          }
-        }
-
-        return .none
-
-      case let .tap(.ended, face):
-        defer { state.optimisticallySelectedFace = nil }
-
-        guard
-          !state.isPanning,
-          let face = face,
-          face != state.optimisticallySelectedFace,
-          state.cubes.isPlayable(side: face.side, index: face.index)
-        else {
-          return .none
-        }
-
-        if let index = state.selectedWord.firstIndex(of: face) {
-          // If not tapping on the last selected face then optimistically back up the selection to that face
-          state.selectedWord.removeSubrange(index...)
-        } else {
-          state.selectedWord = []
-        }
-
-        return .none
-
-      case .tap(.cancelled, _),
-        .tap(.failed, _):
-        state.optimisticallySelectedFace = nil
-        return .none
-
-      case .tap:
-        return .none
-
-      case let .timerTick(time):
-        state.gameCurrentTime = time
-        if state.isYourTurn && !state.isGameOver {
-          state.secondsPlayed += 1
-        }
-        return .none
-
-      case .trayButtonTapped:
-        return .none
-
-      case let .userSettingsUpdated(userSettings):
-        state.enableGyroMotion = userSettings.enableGyroMotion
-        state.isAnimationReduced = userSettings.enableReducedAnimation
-        return .none
-
-      case .wordSubmitButton:
-        return .none
-      }
-    }
     Scope(\.wordSubmitButtonFeature, action: \.wordSubmitButton) {
       WordSubmitButtonFeature()
     }
-    GameOverLogic()
-    TurnBasedLogic()
-    ActiveGamesTray()
+    Reduce { state, action in
+      guard !action.requiresYourTurn || state.isYourTurn else { return .none }
+      return .merge(
+        self.update(state: &state, action: action),
+        self.gameOver(state: &state, action: action),
+        self.turnBased(state: &state, action: action),
+        self.activeGamesTray(state: &state, action: action)
+      )
+    }
+  }
+
+  func update(state: inout State, action: Action) -> Effect<Action> {
+    switch action {
+    case .activeGames:
+      return .none
+
+    case .cancelButtonTapped:
+      state.selectedWord = []
+      return .none
+
+    case let .confirmRemoveCube(index):
+      state.removeCube(at: index, playedAt: self.date())
+      return .none
+
+    case .delayedShowUpgradeInterstitial:
+      state.destination = .upgradeInterstitial(UpgradeInterstitial.State())
+      return .none
+
+    case .destination(.presented(.alert(.forfeitButtonTapped))):
+      guard let match = state.gameContext.turnBased?.match
+      else { return .none }
+
+      return .run { _ in
+        let localPlayer = self.gameCenter.localPlayer.localPlayer()
+        let currentParticipantIsLocalPlayer =
+          match.currentParticipant?.player?.gamePlayerId == localPlayer.gamePlayerId
+
+        if currentParticipantIsLocalPlayer {
+          try await self.gameCenter.turnBasedMatch.endMatchInTurn(
+            .init(
+              for: match.matchId,
+              matchData: match.matchData ?? Data(),
+              localPlayerId: localPlayer.gamePlayerId,
+              localPlayerMatchOutcome: .quit,
+              message: "\(localPlayer.displayName) forfeited the match."
+            )
+          )
+        } else {
+          try await self.gameCenter.turnBasedMatch
+            .participantQuitOutOfTurn(match.matchId)
+        }
+      }
+
+    case let .destination(.presented(.bottomMenu(.confirmRemoveCube(index)))):
+      state.removeCube(at: index, playedAt: self.date())
+      return .none
+
+    case .destination(.presented(.bottomMenu(.exitButtonTapped))):
+      return .run { _ in
+        await self.dismiss(animation: .default)
+      }
+
+    case .destination(.presented(.bottomMenu(.forfeitGameButtonTapped))):
+      state.destination = .alert(
+        AlertState {
+          TextState("Are you sure?")
+        } actions: {
+          ButtonState(role: .cancel) {
+            TextState("Don't forfeit")
+          }
+          ButtonState(role: .destructive, action: .forfeitButtonTapped) {
+            TextState("Yes, forfeit")
+          }
+        } message: {
+          TextState(
+            """
+            Forfeiting will end the game and your opponent will win. Are you sure you want to \
+            forfeit?
+            """
+          )
+        }
+      )
+      return .none
+
+    case .destination(.presented(.bottomMenu(.settingsButtonTapped))):
+      state.destination = .settings(Settings.State())
+      return .none
+
+    case let .destination(.presented(.gameOver(.delegate(.startGame(inProgressGame))))):
+      state = .init(inProgressGame: inProgressGame)
+      return .none
+
+    case .destination:
+      return .none
+
+    case let .doubleTap(index):
+      guard state.selectedWord.count <= 1
+      else { return .none }
+
+      return state.tryToRemoveCube(at: index)
+
+    case .gameCenter:
+      return .none
+
+    case .gameLoaded:
+      state.isGameLoaded = true
+      return .run { send in
+        for await instant in self.mainRunLoop.timer(interval: .seconds(1)) {
+          await send(.timerTick(instant.date))
+        }
+      }
+
+    case let .lowPowerModeChanged(isOn):
+      state.isOnLowPowerMode = isOn
+      return .none
+
+    case .matchesLoaded:
+      return .none
+
+    case .menuButtonTapped:
+      state.destination = .bottomMenu(.gameMenu(state: state))
+      return .none
+
+    case .task:
+      guard !state.isGameOver else { return .none }
+      state.gameCurrentTime = self.date()
+
+      return .run { [gameContext = state.gameContext] send in
+        await withThrowingTaskGroup(of: Void.self) { group in
+          group.addTask {
+            for await isLowPower in await self.lowPowerMode.start() {
+              await send(.lowPowerModeChanged(isLowPower))
+            }
+          }
+
+          if gameContext.is(\.turnBased) {
+            group.addTask {
+              let playedGamesCount = await self.userDefaults
+                .incrementMultiplayerOpensCount()
+              let isFullGamePurchased = self.currentPlayer()?.appleReceipt != nil
+              guard
+                !isFullGamePurchased,
+                shouldShowInterstitial(
+                  gamePlayedCount: playedGamesCount,
+                  gameContext: .init(gameContext: gameContext),
+                  serverConfig: self.serverConfig()
+                )
+              else { return }
+              try await self.mainRunLoop.sleep(for: .seconds(3))
+              await send(.delayedShowUpgradeInterstitial, animation: .default)
+            }
+          }
+
+          group.addTask {
+            try await self.mainQueue.sleep(for: 0.5)
+            await send(.gameLoaded)
+          }
+
+          group.addTask {
+            for await userSettings in self.userSettings.stream() {
+              await send(.userSettingsUpdated(userSettings))
+            }
+          }
+        }
+        for music in AudioPlayerClient.Sound.allMusic {
+          await self.audioPlayer.stop(music)
+        }
+      }
+
+    case .pan(.began, _):
+      state.isPanning = true
+      return .none
+
+    case let .pan(.changed, .some(panData)):
+      guard panData.normalizedPoint.isAwayFromCorners else { return .none }
+
+      if let lastLetter = state.selectedWord.last,
+        !lastLetter.isTouching(panData.cubeFaceState),
+        !state.selectedWord.contains(panData.cubeFaceState)
+      {
+        return .none
+      }
+
+      if let index = state.selectedWord.firstIndex(of: panData.cubeFaceState) {
+        state.selectedWord.removeSubrange((index + 1)...)
+        return .none
+      } else if state.cubes.isPlayable(
+        side: panData.cubeFaceState.side, index: panData.cubeFaceState.index)
+      {
+        state.selectedWord.append(panData.cubeFaceState)
+        return .none
+      }
+
+      return .none
+
+    case .pan(.cancelled, _), .pan(.ended, .none), .pan(.failed, _):
+      state.isPanning = false
+      state.selectedWord = []
+      return .none
+
+    case .pan:
+      state.isPanning = false
+      return .none
+
+    case .savedGamesLoaded:
+      return .none
+
+    case let .submitButtonTapped(reaction: reaction),
+      let .wordSubmitButton(.delegate(.confirmSubmit(reaction: reaction))):
+
+      let move = Move(
+        playedAt: self.mainRunLoop.now.date,
+        playerIndex: state.gameContext.turnBased?.localPlayerIndex,
+        reactions: zip(state.gameContext.turnBased?.localPlayerIndex, reaction)
+          .map { [$0: $1] },
+        score: state.selectedWordScore,
+        type: .playedWord(state.selectedWord)
+      )
+
+      var cubes = state.cubes
+      let result = verify(
+        move: move,
+        on: &cubes,
+        isValidWord: { self.dictionaryContains($0, state.language) },
+        previousMoves: state.moves
+      )
+      state.cubes = cubes
+
+      defer { state.selectedWord = [] }
+
+      guard result != nil else { return .none }
+
+      state.moves.append(move)
+
+      return .run { [state] _ in
+        await withThrowingTaskGroup(of: Void.self) { group in
+          for face in state.selectedWord where !state.cubes[face.index].isInPlay {
+            group.addTask {
+              try await self.mainQueue
+                .sleep(for: .milliseconds(removeCubeDelay(index: face.index)))
+              await self.audioPlayer.play(.cubeRemove)
+            }
+          }
+        }
+      }
+
+    case let .tap(.began, face):
+      state.optimisticallySelectedFace = nil
+
+      // If tapping off the cube, deselect everything
+      guard
+        let face = face,
+        state.cubes.isPlayable(side: face.side, index: face.index)
+      else {
+        state.selectedWord = []
+        return .none
+      }
+
+      // If tapping on a previously selected face then we may back up to that selected face
+      if let index = state.selectedWord.firstIndex(of: face) {
+        // If not tapping on the last selected face then optimistically back up the selection to that face
+        if index != state.selectedWord.endIndex - 1 {
+          state.optimisticallySelectedFace = face
+          state.selectedWord.removeSubrange((index + 1)...)
+        }
+      } else {
+        // If tapping on a face not connected to the previously selected face, deselect everything
+        if let lastLetter = state.selectedWord.last,
+          !lastLetter.isTouching(face)
+        {
+          state.selectedWord = []
+        } else {
+          state.optimisticallySelectedFace = face
+          state.selectedWord.append(face)
+        }
+      }
+
+      return .none
+
+    case let .tap(.ended, face):
+      defer { state.optimisticallySelectedFace = nil }
+
+      guard
+        !state.isPanning,
+        let face = face,
+        face != state.optimisticallySelectedFace,
+        state.cubes.isPlayable(side: face.side, index: face.index)
+      else {
+        return .none
+      }
+
+      if let index = state.selectedWord.firstIndex(of: face) {
+        // If not tapping on the last selected face then optimistically back up the selection to that face
+        state.selectedWord.removeSubrange(index...)
+      } else {
+        state.selectedWord = []
+      }
+
+      return .none
+
+    case .tap(.cancelled, _),
+      .tap(.failed, _):
+      state.optimisticallySelectedFace = nil
+      return .none
+
+    case .tap:
+      return .none
+
+    case let .timerTick(time):
+      state.gameCurrentTime = time
+      if state.isYourTurn && !state.isGameOver {
+        state.secondsPlayed += 1
+      }
+      return .none
+
+    case .trayButtonTapped:
+      return .none
+
+    case let .userSettingsUpdated(userSettings):
+      state.enableGyroMotion = userSettings.enableGyroMotion
+      state.isAnimationReduced = userSettings.enableReducedAnimation
+      return .none
+
+    case .wordSubmitButton:
+      return .none
+    }
   }
 }
 
