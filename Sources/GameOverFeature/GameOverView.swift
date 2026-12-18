@@ -17,7 +17,7 @@ import UserDefaultsClient
 
 @Reducer
 public struct GameOver {
-  @Reducer(state: .equatable)
+  @Reducer
   public enum Destination {
     case notificationsAuthAlert(NotificationsAuthAlert)
     case upgradeInterstitial(UpgradeInterstitial)
@@ -382,6 +382,8 @@ public struct GameOver {
     }
   }
 }
+
+extension GameOver.Destination.State: Equatable {}
 
 public struct GameOverView: View {
   @Environment(\.adaptiveSize) var adaptiveSize

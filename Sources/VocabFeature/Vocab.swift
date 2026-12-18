@@ -5,7 +5,7 @@ import SwiftUI
 
 @Reducer
 public struct Vocab: Reducer {
-  @Reducer(state: .equatable)
+  @Reducer
   public enum Destination {
     case cubePreview(CubePreview)
   }
@@ -109,6 +109,8 @@ public struct Vocab: Reducer {
     }
   }
 }
+
+extension Vocab.Destination.State: Equatable {}
 
 public struct VocabView: View {
   @Bindable var store: StoreOf<Vocab>

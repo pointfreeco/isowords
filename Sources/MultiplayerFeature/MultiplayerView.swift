@@ -4,7 +4,7 @@ import TcaHelpers
 
 @Reducer
 public struct Multiplayer {
-  @Reducer(state: .equatable)
+  @Reducer
   public enum Destination {
     case pastGames(PastGames)
   }
@@ -58,6 +58,8 @@ public struct Multiplayer {
     }
   }
 }
+
+extension Multiplayer.Destination.State: Equatable {}
 
 public struct MultiplayerView: View {
   @Environment(\.adaptiveSize) var adaptiveSize

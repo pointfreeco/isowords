@@ -21,7 +21,7 @@ import UserSettingsClient
 
 @Reducer
 public struct Game {
-  @Reducer(state: .equatable)
+  @Reducer
   public enum Destination {
     case alert(AlertState<Alert>)
     @ReducerCaseEphemeral
@@ -527,6 +527,8 @@ public struct Game {
     ActiveGamesTray()
   }
 }
+
+extension Game.Destination.State: Equatable {}
 
 extension TurnBasedMatchData {
   public init(

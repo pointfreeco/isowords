@@ -11,7 +11,7 @@ import SwiftUI
 
 @Reducer
 public struct DailyChallengeReducer {
-  @Reducer(state: .equatable)
+  @Reducer
   public enum Destination {
     case alert(AlertState<Alert>)
     case notificationsAuthAlert(NotificationsAuthAlert)
@@ -198,6 +198,8 @@ public struct DailyChallengeReducer {
     }
   }
 }
+
+extension DailyChallengeReducer.Destination.State: Equatable {}
 
 extension AlertState where Action == DailyChallengeReducer.Destination.Alert {
   static func alreadyPlayed(nextStartsAt: Date) -> Self {

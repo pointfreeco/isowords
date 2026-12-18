@@ -12,7 +12,7 @@ import SwiftUI
 
 @Reducer
 public struct AppReducer {
-  @Reducer(state: .equatable)
+  @Reducer
   public enum Destination {
     case game(Game)
     case onboarding(Onboarding)
@@ -295,6 +295,8 @@ public struct AppReducer {
     }
   }
 }
+
+extension AppReducer.Destination.State: Equatable {}
 
 public struct AppView: View {
   let store: StoreOf<AppReducer>

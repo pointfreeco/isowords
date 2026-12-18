@@ -31,7 +31,7 @@ public enum LeaderboardScope: CaseIterable, Equatable {
 
 @Reducer
 public struct Leaderboard {
-  @Reducer(state: .equatable)
+  @Reducer
   public enum Destination {
     case cubePreview(CubePreview)
   }
@@ -141,6 +141,8 @@ public struct Leaderboard {
     }
   }
 }
+
+extension Leaderboard.Destination.State: Equatable {}
 
 public struct LeaderboardView: View {
   @Environment(\.colorScheme) var colorScheme

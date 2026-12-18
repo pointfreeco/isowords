@@ -22,7 +22,7 @@ public struct ActiveMatchResponse: Equatable {
 
 @Reducer
 public struct Home {
-  @Reducer(state: .equatable)
+  @Reducer
   public enum Destination {
     case changelog(ChangelogReducer)
     case dailyChallenge(DailyChallengeReducer)
@@ -369,6 +369,8 @@ public struct Home {
   }
 
 }
+
+extension Home.Destination.State: Equatable {}
 
 extension GameCenterClient {
   fileprivate func loadActiveMatches(

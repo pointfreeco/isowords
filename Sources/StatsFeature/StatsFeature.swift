@@ -6,7 +6,7 @@ import VocabFeature
 
 @Reducer
 public struct Stats {
-  @Reducer(state: .equatable)
+  @Reducer
   public enum Destination {
     case vocab(Vocab)
   }
@@ -104,6 +104,8 @@ public struct Stats {
     }
   }
 }
+
+extension Stats.Destination.State: Equatable {}
 
 public struct StatsView: View {
   @Bindable var store: StoreOf<Stats>
