@@ -162,10 +162,10 @@ public struct WordSubmitButton: View {
         Spacer()
 
         ZStack {
-          ReactionsView(store: store.scope(state: \.wordSubmitButton, action: \.self))
+          ReactionsView(store: store.scope(\.wordSubmitButton, action: \.self))
 
           Button {
-            store.send(.submitButtonTapped, animation: .default)
+            withAnimation { _ = store.send(.submitButtonTapped) }
           } label: {
             Group {
               if !store.wordSubmitButton.areReactionsOpen {
@@ -190,12 +190,12 @@ public struct WordSubmitButton: View {
             DragGesture(minimumDistance: 0)
               .onChanged { touch in
                 if !self.isTouchDown {
-                  store.send(.submitButtonPressed, animation: .default)
+                  withAnimation { _ = store.send(.submitButtonPressed) }
                 }
                 self.isTouchDown = true
               }
               .onEnded { _ in
-                store.send(.submitButtonReleased, animation: .default)
+                withAnimation { _ = store.send(.submitButtonReleased) }
                 self.isTouchDown = false
               }
           )
@@ -211,7 +211,7 @@ public struct WordSubmitButton: View {
       }
     }
     .animation(.default, value: store.wordSubmitButton.areReactionsOpen)
-    .onTapGesture { store.send(.backgroundTapped, animation: .default) }
+    .onTapGesture { withAnimation { _ = store.send(.backgroundTapped) } }
   }
 }
 
@@ -223,7 +223,7 @@ struct ReactionsView: View {
       let offset = self.offset(index: idx)
 
       Button {
-        store.send(.reactionButtonTapped(reaction), animation: .default)
+        withAnimation { _ = store.send(.reactionButtonTapped(reaction)) }
       } label: {
         Text(reaction.rawValue)
           .font(.system(size: 32))

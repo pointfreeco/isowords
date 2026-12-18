@@ -309,7 +309,7 @@ public struct DailyChallengeView: View {
             inactiveText: timedState.inactiveText,
             isLoading: store.gameModeIsLoading == .timed,
             resumeText: timedState.resumeText,
-            action: { store.send(.gameButtonTapped(.timed), animation: .default) }
+            action: { withAnimation { _ = store.send(.gameButtonTapped(.timed)) } }
           )
           .disabled(store.gameModeIsLoading != nil)
 
@@ -320,7 +320,7 @@ public struct DailyChallengeView: View {
             inactiveText: unlimitedState.inactiveText,
             isLoading: store.gameModeIsLoading == .unlimited,
             resumeText: unlimitedState.resumeText,
-            action: { store.send(.gameButtonTapped(.unlimited), animation: .default) }
+            action: { withAnimation { _ = store.send(.gameButtonTapped(.unlimited)) } }
           )
           .disabled(store.gameModeIsLoading != nil)
         }
@@ -353,7 +353,7 @@ public struct DailyChallengeView: View {
         trailing: Group {
           if !store.isNotificationStatusDetermined {
             ReminderBell {
-              store.send(.notificationButtonTapped, animation: .default)
+              withAnimation { _ = store.send(.notificationButtonTapped) }
             }
             .transition(
               .scale(scale: 0)
@@ -364,15 +364,15 @@ public struct DailyChallengeView: View {
       )
       .edgesIgnoringSafeArea(.bottom)
     }
-    .alert($store.scope(state: \.destination?.alert, action: \.destination.alert))
+    .alert($store.scope(\.destination?.alert, action: \.destination.alert))
     .navigationDestination(
-      item: $store.scope(state: \.destination?.results, action: \.destination.results)
+      item: $store.scope(\.destination?.results, action: \.destination.results)
     ) { store in
       DailyChallengeResultsView(store: store)
     }
     .notificationsAlert(
       $store.scope(
-        state: \.destination?.notificationsAuthAlert,
+        \.destination?.notificationsAuthAlert,
         action: \.destination.notificationsAuthAlert
       )
     )

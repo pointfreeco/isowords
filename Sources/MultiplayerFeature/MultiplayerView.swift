@@ -128,7 +128,7 @@ public struct MultiplayerView: View {
         }
       }
       .navigationDestination(
-        item: $store.scope(state: \.destination?.pastGames, action: \.destination.pastGames)
+        item: $store.scope(\.destination?.pastGames, action: \.destination.pastGames)
       ) { store in
         PastGamesView(store: store)
       }

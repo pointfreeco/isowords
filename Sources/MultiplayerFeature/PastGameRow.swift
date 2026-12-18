@@ -94,11 +94,15 @@ public struct PastGame {
       return .none
 
     case let .matchResponse(.success(match)):
-      return .send(.delegate(.openMatch(match))).animation()
+      return .run { send in
+        await send(.delegate(.openMatch(match)), animation: .default)
+      }
 
     case let .rematchResponse(.success(match)):
       state.isRematchRequestInFlight = false
-      return .send(.delegate(.openMatch(match))).animation()
+      return .run { send in
+        await send(.delegate(.openMatch(match)), animation: .default)
+      }
 
     case .rematchResponse(.failure):
       state.isRematchRequestInFlight = false
@@ -140,7 +144,7 @@ struct PastGameRow: View {
   var body: some View {
     ZStack(alignment: .bottomLeading) {
       Button {
-        store.send(.tappedRow, animation: .default)
+        withAnimation { _ = store.send(.tappedRow) }
       } label: {
         VStack(alignment: .leading, spacing: .grid(6)) {
           HStack(spacing: .grid(1)) {
@@ -186,12 +190,12 @@ struct PastGameRow: View {
 
       self.rematchButton(matchId: store.matchId)
     }
-    .alert($store.scope(state: \.alert, action: \.alert))
+    .alert($store.scope(\.alert, action: \.alert))
   }
 
   func rematchButton(matchId: TurnBasedMatch.Id) -> some View {
     Button {
-      store.send(.rematchButtonTapped, animation: .default)
+      withAnimation { _ = store.send(.rematchButtonTapped) }
     } label: {
       HStack(spacing: .grid(1)) {
         if store.isRematchRequestInFlight {

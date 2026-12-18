@@ -64,7 +64,7 @@ struct PastGamesView: View {
 
   var body: some View {
     ScrollView {
-      ForEach(store.scope(state: \.pastGames, action: \.pastGames)) { store in
+      ForEach(store.scope(\.pastGames, action: \.pastGames)) { store in
         Group {
           PastGameRow(store: store)
 

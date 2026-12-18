@@ -216,7 +216,7 @@ public struct UpgradeInterstitialView: View {
 
       VStack(spacing: 24) {
         Button {
-          store.send(.upgradeButtonTapped, animation: .default)
+          withAnimation { _ = store.send(.upgradeButtonTapped) }
         } label: {
           HStack(spacing: .grid(2)) {
             if store.isPurchasing {
@@ -247,7 +247,7 @@ public struct UpgradeInterstitialView: View {
             || store.secondsPassedCount >= store.upgradeInterstitialDuration
         {
           Button {
-            store.send(.maybeLaterButtonTapped, animation: .default)
+            withAnimation { _ = store.send(.maybeLaterButtonTapped) }
           } label: {
             Text("Maybe later")
               .foregroundColor(self.colorScheme == .dark ? .hex(0xE1665B) : .isowordsBlack)

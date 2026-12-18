@@ -20,11 +20,9 @@ private struct Haptics<Base: Reducer, Trigger: Equatable> {
   @Dependency(\.feedbackGenerator) var feedbackGenerator
 
   var body: some ReducerOf<Base> {
-    self.base.onChange(of: self.trigger) { _, _ in
-      Reduce { state, _ in
-        guard self.isEnabled(state) else { return .none }
-        return .run { _ in await self.feedbackGenerator.selectionChanged() }
-      }
+    self.base.onChange(of: self.trigger) { _, state in
+      guard self.isEnabled(state) else { return .none }
+      return .run { _ in await self.feedbackGenerator.selectionChanged() }
     }
   }
 }

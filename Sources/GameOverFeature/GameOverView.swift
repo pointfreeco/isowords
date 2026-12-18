@@ -407,7 +407,7 @@ public struct GameOverView: View {
             if !store.isDemo {
               Spacer()
               Button {
-                store.send(.closeButtonTapped, animation: .default)
+                withAnimation { _ = store.send(.closeButtonTapped) }
               } label: {
                 Image(systemName: "xmark")
               }
@@ -454,7 +454,7 @@ public struct GameOverView: View {
       }
 
       if let store = store.scope(
-        state: \.destination?.upgradeInterstitial,
+        \.destination?.upgradeInterstitial,
         action: \.destination.upgradeInterstitial.presented
       ) {
         UpgradeInterstitialView(store: store)
@@ -469,7 +469,7 @@ public struct GameOverView: View {
     .task { await store.send(.task).finish() }
     .notificationsAlert(
       $store.scope(
-        state: \.destination?.notificationsAuthAlert,
+        \.destination?.notificationsAuthAlert,
         action: \.destination.notificationsAuthAlert
       )
     )
@@ -553,7 +553,7 @@ public struct GameOverView: View {
               inactiveText: unplayedDaily == .unlimited ? Text("Played") : nil,
               isLoading: store.gameModeIsLoading == .timed,
               resumeText: nil,
-              action: { store.send(.gameButtonTapped(.timed), animation: .default) }
+              action: { withAnimation { _ = store.send(.gameButtonTapped(.timed)) } }
             )
             .disabled(store.gameModeIsLoading != nil)
 
@@ -564,7 +564,7 @@ public struct GameOverView: View {
               inactiveText: unplayedDaily == .timed ? Text("Played") : nil,
               isLoading: store.gameModeIsLoading == .unlimited,
               resumeText: nil,
-              action: { store.send(.gameButtonTapped(.unlimited), animation: .default) }
+              action: { withAnimation { _ = store.send(.gameButtonTapped(.unlimited)) } }
             )
             .disabled(store.gameModeIsLoading != nil)
           }
@@ -645,7 +645,7 @@ public struct GameOverView: View {
               inactiveText: nil,
               isLoading: false,
               resumeText: nil,
-              action: { store.send(.gameButtonTapped(.timed), animation: .default) }
+              action: { withAnimation { _ = store.send(.gameButtonTapped(.timed)) } }
             )
 
             GameButton(
@@ -655,7 +655,7 @@ public struct GameOverView: View {
               inactiveText: nil,
               isLoading: false,
               resumeText: nil,
-              action: { store.send(.gameButtonTapped(.unlimited), animation: .default) }
+              action: { withAnimation { _ = store.send(.gameButtonTapped(.unlimited)) } }
             )
           }
           .adaptivePadding(.horizontal)
@@ -685,7 +685,7 @@ public struct GameOverView: View {
       }
 
       if completedMatch.isTurnBased {
-        Button("Rematch?") { store.send(.rematchButtonTapped, animation: .default) }
+        Button("Rematch?") { withAnimation { _ = store.send(.rematchButtonTapped) } }
           .adaptiveFont(.matter, size: 14)
           .buttonStyle(
             ActionButtonStyle(

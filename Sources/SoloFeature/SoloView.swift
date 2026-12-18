@@ -86,7 +86,7 @@ public struct SoloView: View {
           inactiveText: nil,
           isLoading: false,
           resumeText: nil,
-          action: { store.send(.gameButtonTapped(.timed), animation: .default) }
+          action: { withAnimation { _ = store.send(.gameButtonTapped(.timed)) } }
         )
 
         GameButton(
@@ -98,7 +98,7 @@ public struct SoloView: View {
           resumeText: (store.inProgressGame?.currentScore).flatMap {
             $0 > 0 ? Text("\($0) points") : nil
           },
-          action: { store.send(.gameButtonTapped(.unlimited), animation: .default) }
+          action: { withAnimation { _ = store.send(.gameButtonTapped(.unlimited)) } }
         )
       }
     }

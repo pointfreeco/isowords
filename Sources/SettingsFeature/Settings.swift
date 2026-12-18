@@ -128,125 +128,117 @@ public struct Settings {
   public var body: some ReducerOf<Self> {
     CombineReducers {
       BindingReducer()
-        .onChange(of: \.developer.currentBaseUrl.url) { _, url in
-          Reduce { _, _ in
-            .run { _ in
-              await self.apiClient.setBaseUrl(url)
-              await self.apiClient.logout()
-            }
+        .onChange(of: \.developer.currentBaseUrl.url) { _, state in
+          let url = state.developer.currentBaseUrl.url
+          return .run { _ in
+            await self.apiClient.setBaseUrl(url)
+            await self.apiClient.logout()
           }
         }
-        .onChange(of: \.userSettings.enableNotifications) { _, enableNotifications in
-          Reduce { state, _ in
-            guard
-              enableNotifications,
-              let userNotificationSettings = state.userNotificationSettings
-            else {
-              // TODO: API request to opt out of all notifications
-              state.userSettings.enableNotifications = false
-              return .none
+        .onChange(of: \.userSettings.enableNotifications) { _, state in
+          let enableNotifications = state.userSettings.enableNotifications
+          guard
+            enableNotifications,
+            let userNotificationSettings = state.userNotificationSettings
+          else {
+            // TODO: API request to opt out of all notifications
+            state.userSettings.enableNotifications = false
+            return .none
+          }
+
+          switch userNotificationSettings.authorizationStatus {
+          case .notDetermined, .provisional:
+            state.userSettings.enableNotifications = true
+            return .run { send in
+              await send(
+                .userNotificationAuthorizationResponse(
+                  Result {
+                    try await self.userNotifications.requestAuthorization([.alert, .sound])
+                  }
+                ),
+                animation: .default
+              )
             }
 
-            switch userNotificationSettings.authorizationStatus {
-            case .notDetermined, .provisional:
-              state.userSettings.enableNotifications = true
-              return .run { send in
-                await send(
-                  .userNotificationAuthorizationResponse(
-                    Result {
-                      try await self.userNotifications.requestAuthorization([.alert, .sound])
-                    }
-                  ),
-                  animation: .default
-                )
-              }
+          case .denied:
+            state.alert = .userNotificationAuthorizationDenied
+            state.userSettings.enableNotifications = false
+            return .none
 
-            case .denied:
-              state.alert = .userNotificationAuthorizationDenied
-              state.userSettings.enableNotifications = false
-              return .none
+          case .authorized:
+            state.userSettings.enableNotifications = true
+            return .send(.userNotificationAuthorizationResponse(.success(true)))
 
-            case .authorized:
-              state.userSettings.enableNotifications = true
-              return .send(.userNotificationAuthorizationResponse(.success(true)))
+          case .ephemeral:
+            state.userSettings.enableNotifications = true
+            return .none
 
-            case .ephemeral:
-              state.userSettings.enableNotifications = true
-              return .none
-
-            @unknown default:
-              return .none
-            }
+          @unknown default:
+            return .none
           }
         }
-        .onChange(of: \.userSettings.sendDailyChallengeReminder) { _, sendDailyChallengeReminder in
-          Reduce { state, _ in
-            .run { send in
-              _ = try await self.apiClient.apiRequest(
-                route: .push(
-                  .updateSetting(
-                    .init(
-                      notificationType: .dailyChallengeEndsSoon,
-                      sendNotifications: sendDailyChallengeReminder
-                    )
+        .onChange(of: \.userSettings.sendDailyChallengeReminder) { _, state in
+          let sendDailyChallengeReminder = state.userSettings.sendDailyChallengeReminder
+          return .run { send in
+            _ = try await self.apiClient.apiRequest(
+              route: .push(
+                .updateSetting(
+                  .init(
+                    notificationType: .dailyChallengeEndsSoon,
+                    sendNotifications: sendDailyChallengeReminder
                   )
                 )
               )
-              await send(
-                .currentPlayerRefreshed(
-                  Result { try await self.apiClient.refreshCurrentPlayer() }
-                )
+            )
+            await send(
+              .currentPlayerRefreshed(
+                Result { try await self.apiClient.refreshCurrentPlayer() }
               )
-            }
+            )
           }
         }
-        .onChange(of: \.userSettings.sendDailyChallengeSummary) { _, sendDailyChallengeSummary in
-          Reduce { state, _ in
-            .run { send in
-              _ = try await self.apiClient.apiRequest(
-                route: .push(
-                  .updateSetting(
-                    .init(
-                      notificationType: .dailyChallengeReport,
-                      sendNotifications: sendDailyChallengeSummary
-                    )
+        .onChange(of: \.userSettings.sendDailyChallengeSummary) { _, state in
+          let sendDailyChallengeSummary = state.userSettings.sendDailyChallengeSummary
+          return .run { send in
+            _ = try await self.apiClient.apiRequest(
+              route: .push(
+                .updateSetting(
+                  .init(
+                    notificationType: .dailyChallengeReport,
+                    sendNotifications: sendDailyChallengeSummary
                   )
                 )
               )
-              await send(
-                .currentPlayerRefreshed(
-                  Result { try await self.apiClient.refreshCurrentPlayer() }
-                )
+            )
+            await send(
+              .currentPlayerRefreshed(
+                Result { try await self.apiClient.refreshCurrentPlayer() }
               )
-            }
+            )
           }
         }
-        .onChange(of: \.userSettings.appIcon) { _, appIcon in
-          Reduce { _, _ in
-            .run { _ in
-              try await self.applicationClient.setAlternateIconName(appIcon?.rawValue)
-            }
+        .onChange(of: \.userSettings.appIcon) { _, state in
+          let appIcon = state.userSettings.appIcon
+          return .run { _ in
+            try await self.applicationClient.setAlternateIconName(appIcon?.rawValue)
           }
         }
-        .onChange(of: \.userSettings.colorScheme) { _, colorScheme in
-          Reduce { _, _ in
-            .run { _ in
-              await self.applicationClient.setUserInterfaceStyle(colorScheme.userInterfaceStyle)
-            }
+        .onChange(of: \.userSettings.colorScheme) { _, state in
+          let colorScheme = state.userSettings.colorScheme
+          return .run { _ in
+            await self.applicationClient.setUserInterfaceStyle(colorScheme.userInterfaceStyle)
           }
         }
-        .onChange(of: \.userSettings.musicVolume) { _, musicVolume in
-          Reduce { _, _ in
-            .run { _ in
-              await self.audioPlayer.setGlobalVolumeForMusic(musicVolume)
-            }
+        .onChange(of: \.userSettings.musicVolume) { _, state in
+          let musicVolume = state.userSettings.musicVolume
+          return .run { _ in
+            await self.audioPlayer.setGlobalVolumeForMusic(musicVolume)
           }
         }
-        .onChange(of: \.userSettings.soundEffectsVolume) { _, soundEffectsVolume in
-          Reduce { _, _ in
-            .run { _ in
-              await self.audioPlayer.setGlobalVolumeForSoundEffects(soundEffectsVolume)
-            }
+        .onChange(of: \.userSettings.soundEffectsVolume) { _, state in
+          let soundEffectsVolume = state.userSettings.soundEffectsVolume
+          return .run { _ in
+            await self.audioPlayer.setGlobalVolumeForSoundEffects(soundEffectsVolume)
           }
         }
 
@@ -456,16 +448,18 @@ public struct Settings {
       }
     }
     .ifLet(\.$alert, action: \.alert)
-    .onChange(of: \.userSettings) { _, userSettings in
-      Reduce { _, _ in
-        enum CancelID { case saveDebounce }
+    .onChange(of: \.userSettings) { _, state in
+      let userSettings = state.userSettings
+      enum CancelID { case saveDebounce }
 
-        return .run { _ in await self.userSettings.set(userSettings) }
-          .debounce(id: CancelID.saveDebounce, for: .seconds(0.5), scheduler: self.mainQueue)
+      return .run { _ in
+        try await self.mainQueue.sleep(for: .seconds(0.5))
+        await self.userSettings.set(userSettings)
       }
+      .cancellable(id: CancelID.saveDebounce, cancelInFlight: true)
     }
 
-    Scope(state: \.stats, action: \.stats) {
+    Scope(\.stats, action: \.stats) {
       Stats()
     }
   }

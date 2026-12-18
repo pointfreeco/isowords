@@ -79,7 +79,9 @@ extension View {
         get: {
           state?.converted(
             send: { store?.send($0) },
-            sendWithAnimation: { store?.send($0, animation: $1) }
+            sendWithAnimation: { action, animation in
+              withAnimation(animation) { _ = store?.send(action) }
+            }
           )
         },
         set: {
@@ -185,9 +187,9 @@ extension BottomMenuState.Button {
       }
 
       var body: some View {
-        Button("Present") { store.send(.showMenuButtonTapped, animation: .default) }
+        Button("Present") { withAnimation { _ = store.send(.showMenuButtonTapped) } }
           .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .bottomMenu($store.scope(state: \.bottomMenu, action: \.bottomMenu))
+          .bottomMenu($store.scope(\.bottomMenu, action: \.bottomMenu))
       }
     }
 

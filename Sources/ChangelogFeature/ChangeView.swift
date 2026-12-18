@@ -55,7 +55,7 @@ struct ChangeView: View {
 
         if !store.isExpanded {
           Button("Show") {
-            store.send(.showButtonTapped, animation: .default)
+            withAnimation { _ = store.send(.showButtonTapped) }
           }
         }
       }

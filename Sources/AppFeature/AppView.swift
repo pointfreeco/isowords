@@ -60,21 +60,19 @@ public struct AppReducer {
 
   public var body: some ReducerOf<Self> {
     self.core
-      .onChange(of: \.destination?.game?.moves) { _, moves in
-        Reduce { state, _ in
-          guard let game = state.destination?.game, game.isSavable
-          else { return .none }
+      .onChange(of: \.destination?.game?.moves) { _, state in
+        guard let game = state.destination?.game, game.isSavable
+        else { return .none }
 
-          switch (game.gameContext, game.gameMode) {
-          case (.dailyChallenge, .unlimited):
-            state.home.savedGames.dailyChallengeUnlimited = InProgressGame(gameState: game)
-          case (.shared, .unlimited), (.solo, .unlimited):
-            state.home.savedGames.unlimited = InProgressGame(gameState: game)
-          case (.turnBased, _), (_, .timed):
-            return .none
-          }
+        switch (game.gameContext, game.gameMode) {
+        case (.dailyChallenge, .unlimited):
+          state.home.savedGames.dailyChallengeUnlimited = InProgressGame(gameState: game)
+        case (.shared, .unlimited), (.solo, .unlimited):
+          state.home.savedGames.unlimited = InProgressGame(gameState: game)
+        case (.turnBased, _), (_, .timed):
           return .none
         }
+        return .none
       }
       .onChange(of: \.home.savedGames) { _, savedGames in
         Reduce { _, action in
@@ -91,10 +89,10 @@ public struct AppReducer {
 
   @ReducerBuilder<State, Action>
   var core: some ReducerOf<Self> {
-    Scope(state: \.appDelegate, action: \.appDelegate) {
+    Scope(\.appDelegate, action: \.appDelegate) {
       AppDelegateReducer()
     }
-    Scope(state: \.home, action: \.home) {
+    Scope(\.home, action: \.home) {
       Home()
     }
     Reduce { state, action in
@@ -311,14 +309,14 @@ public struct AppView: View {
       switch store.destination {
       case .none:
         NavigationStack {
-          HomeView(store: store.scope(state: \.home, action: \.home))
+          HomeView(store: store.scope(\.home, action: \.home))
         }
         .zIndex(0)
 
       case .some(.game):
-        if let store = store.scope(state: \.destination?.game, action: \.destination.game) {
+        if let store = store.scope(\.destination?.game, action: \.destination.game) {
           GameView(
-            content: CubeView(store: store.scope(state: \.cubeScene, action: \.cubeScene)),
+            content: CubeView(store: store.scope(\.cubeScene, action: \.cubeScene)),
             store: store
           )
           .transition(.game)
@@ -327,7 +325,7 @@ public struct AppView: View {
 
       case .some(.onboarding):
         if let store = store.scope(
-          state: \.destination?.onboarding, action: \.destination.onboarding
+          \.destination?.onboarding, action: \.destination.onboarding
         ) {
           OnboardingView(store: store)
             .zIndex(2)

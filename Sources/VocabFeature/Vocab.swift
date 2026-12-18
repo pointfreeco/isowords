@@ -148,7 +148,7 @@ public struct VocabView: View {
     }
     .task { await store.send(.task).finish() }
     .sheet(
-      item: $store.scope(state: \.destination?.cubePreview, action: \.destination.cubePreview)
+      item: $store.scope(\.destination?.cubePreview, action: \.destination.cubePreview)
     ) { store in
       CubePreviewView(store: store)
     }

@@ -53,7 +53,7 @@ public struct Demo {
   public init() {}
 
   public var body: some ReducerOf<Self> {
-    Scope(state: \.step, action: \.self) {
+    Scope(\.step, action: \.self) {
       Scope(state: \.onboarding, action: \.onboarding) {
         Onboarding()
       }
@@ -71,11 +71,9 @@ public struct Demo {
       }
     }
     .onChange(of: \.isGameOver) { _, _ in
-      Reduce { _, _ in
-        .run { send in
-          try await self.mainQueue.sleep(for: .seconds(2))
-          await send(.gameOverDelay)
-        }
+      .run { send in
+        try await self.mainQueue.sleep(for: .seconds(2))
+        await send(.gameOverDelay)
       }
     }
 
@@ -137,16 +135,16 @@ public struct DemoView: View {
     Group {
       switch store.step {
       case .onboarding:
-        if let store = store.scope(state: \.step.onboarding, action: \.onboarding) {
+        if let store = store.scope(\.step.onboarding, action: \.onboarding) {
           OnboardingView(store: store)
             .onAppear { self.store.send(.onAppear) }
         }
 
       case .game:
-        if let store = store.scope(state: \.step.game, action: \.game) {
+        if let store = store.scope(\.step.game, action: \.game) {
           GameWrapper(
             content: GameView(
-              content: CubeView(store: store.scope(state: \.cubeScene, action: \.cubeScene)),
+              content: CubeView(store: store.scope(\.cubeScene, action: \.cubeScene)),
               store: store
             ),
             isGameOver: self.store.isGameOver,

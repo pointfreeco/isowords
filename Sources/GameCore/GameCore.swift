@@ -186,13 +186,11 @@ public struct Game {
 
   public var body: some Reducer<State, Action> {
     self.core
-      .onChange(of: \.selectedWord) { _, selectedWord in
-        Reduce { state, _ in
-          state.selectedWordIsValid =
-            !state.selectedWordHasAlreadyBeenPlayed
-            && self.dictionaryContains(state.selectedWordString, state.language)
-          return .none
-        }
+      .onChange(of: \.selectedWord) { _, state in
+        state.selectedWordIsValid =
+          !state.selectedWordHasAlreadyBeenPlayed
+          && self.dictionaryContains(state.selectedWordString, state.language)
+        return .none
       }
       .filterActionsForYourTurn()
       .ifLet(\.$destination, action: \.destination) {
@@ -520,7 +518,7 @@ public struct Game {
         return .none
       }
     }
-    Scope(state: \.wordSubmitButtonFeature, action: \.wordSubmitButton) {
+    Scope(\.wordSubmitButtonFeature, action: \.wordSubmitButton) {
       WordSubmitButtonFeature()
     }
     GameOverLogic()

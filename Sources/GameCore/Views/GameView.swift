@@ -67,7 +67,7 @@ public struct GameView<Content>: View where Content: View {
 
           if !store.selectedWordString.isEmpty {
             WordSubmitButton(
-              store: store.scope(state: \.wordSubmitButtonFeature, action: \.wordSubmitButton)
+              store: store.scope(\.wordSubmitButtonFeature, action: \.wordSubmitButton)
             )
             .ignoresSafeArea()
             .transition(
@@ -79,7 +79,7 @@ public struct GameView<Content>: View where Content: View {
           }
 
           ActiveGamesView(
-            store: store.scope(state: \.activeGames, action: \.activeGames),
+            store: store.scope(\.activeGames, action: \.activeGames),
             showMenuItems: false
           )
           .adaptivePadding(.vertical, 8)
@@ -104,7 +104,7 @@ public struct GameView<Content>: View where Content: View {
         .zIndex(0)
 
         if let store = store.scope(
-          state: \.destination?.gameOver, action: \.destination.gameOver.presented
+          \.destination?.gameOver, action: \.destination.gameOver.presented
         ) {
           GameOverView(store: store)
             .background(Color.adaptiveWhite.ignoresSafeArea())
@@ -116,7 +116,7 @@ public struct GameView<Content>: View where Content: View {
             )
             .zIndex(1)
         } else if let store = store.scope(
-          state: \.destination?.upgradeInterstitial,
+          \.destination?.upgradeInterstitial,
           action: \.destination.upgradeInterstitial.presented
         ) {
           UpgradeInterstitialView(store: store)
@@ -137,10 +137,10 @@ public struct GameView<Content>: View where Content: View {
         Color(self.colorScheme == .dark ? .hex(0x111111) : .white)
           .ignoresSafeArea()
       )
-      .bottomMenu($store.scope(state: \.destination?.bottomMenu, action: \.destination.bottomMenu))
-      .alert($store.scope(state: \.destination?.alert, action: \.destination.alert))
+      .bottomMenu($store.scope(\.destination?.bottomMenu, action: \.destination.bottomMenu))
+      .alert($store.scope(\.destination?.alert, action: \.destination.alert))
       .sheet(
-        item: $store.scope(state: \.destination?.settings, action: \.destination.settings)
+        item: $store.scope(\.destination?.settings, action: \.destination.settings)
       ) { store in
         NavigationStack {
           SettingsView(store: store, navPresentationStyle: .modal)

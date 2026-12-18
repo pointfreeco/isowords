@@ -34,7 +34,7 @@ public struct SettingsView: View {
                   switch fullGameProduct {
                   case let .success(product):
                     Button {
-                      store.send(.tappedProduct(product), animation: .default)
+                      withAnimation { _ = store.send(.tappedProduct(product)) }
                     } label: {
                       HStack(alignment: .top, spacing: 0) {
                         Text(product.priceLocale.currencySymbol ?? "$")
@@ -115,7 +115,7 @@ public struct SettingsView: View {
         title: "Accessibility"
       )
       SettingsNavigationLink(
-        destination: StatsView(store: store.scope(state: \.stats, action: \.stats)),
+        destination: StatsView(store: store.scope(\.stats, action: \.stats)),
         title: "Stats"
       )
       SettingsNavigationLink(
@@ -166,7 +166,7 @@ public struct SettingsView: View {
       onDismiss: { store.send(.onDismiss) }
     )
     .task { await store.send(.task).finish() }
-    .alert($store.scope(state: \.alert, action: \.alert))
+    .alert($store.scope(\.alert, action: \.alert))
     .sheet(isPresented: $isSharePresented) {
       ActivityView(activityItems: [URL(string: "https://www.isowords.xyz")!])
         .ignoresSafeArea()

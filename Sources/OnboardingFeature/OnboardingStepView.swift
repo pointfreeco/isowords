@@ -186,7 +186,7 @@ struct OnboardingStepView: View {
         Group {
           if store.isNextButtonVisible {
             Button {
-              store.send(.nextButtonTapped, animation: .default)
+              withAnimation { _ = store.send(.nextButtonTapped) }
             } label: {
               Image(systemName: "arrow.right")
                 .frame(width: 80, height: 80)
@@ -206,9 +206,9 @@ struct OnboardingStepView: View {
           } else if !store.step.isFullscreen {
             if store.isSubmitButtonVisible {
               Button {
-                store.send(
-                  .game(.submitButtonTapped(reaction: nil)), animation: .default
-                )
+                withAnimation {
+                  _ = store.send(.game(.submitButtonTapped(reaction: nil)))
+                }
               } label: {
                 Image(systemName: "hand.thumbsup")
                   .frame(width: 80, height: 80)
@@ -228,7 +228,7 @@ struct OnboardingStepView: View {
             }
           } else if store.isGetStartedButtonVisible {
             Button {
-              store.send(.getStartedButtonTapped, animation: .default)
+              withAnimation { _ = store.send(.getStartedButtonTapped) }
             } label: {
               HStack {
                 switch store.presentationStyle {
@@ -264,7 +264,7 @@ struct OnboardingStepView: View {
       }
     }
     .task { await store.send(.task).finish() }
-    .alert($store.scope(state: \.alert, action: \.alert))
+    .alert($store.scope(\.alert, action: \.alert))
   }
 }
 

@@ -68,7 +68,7 @@ public struct NagBannerView: View {
     .frame(height: 56)
     .background(Color.white.edgesIgnoringSafeArea(.bottom))
     .sheet(
-      item: $store.scope(state: \.upgradeInterstitial, action: \.upgradeInterstitial)
+      item: $store.scope(\.upgradeInterstitial, action: \.upgradeInterstitial)
     ) { store in
       UpgradeInterstitialView(store: store)
     }

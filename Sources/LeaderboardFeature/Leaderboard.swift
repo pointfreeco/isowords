@@ -133,10 +133,10 @@ public struct Leaderboard {
       Destination.body
     }
 
-    Scope(state: \.solo, action: \.solo) {
+    Scope(\.solo, action: \.solo) {
       LeaderboardResults(loadResults: self.apiClient.loadSoloResults(gameMode:timeScope:))
     }
-    Scope(state: \.vocab, action: \.vocab) {
+    Scope(\.vocab, action: \.vocab) {
       LeaderboardResults(loadResults: self.apiClient.loadVocabResults(gameMode:timeScope:))
     }
   }
@@ -155,7 +155,7 @@ public struct LeaderboardView: View {
       HStack {
         ForEach(LeaderboardScope.allCases, id: \.self) { scope in
           Button {
-            store.send(.scopeTapped(scope), animation: .default)
+            withAnimation { _ = store.send(.scopeTapped(scope)) }
           } label: {
             Text(scope.title)
               .foregroundColor(store.state.scope == scope ? scope.color : nil)
@@ -171,7 +171,7 @@ public struct LeaderboardView: View {
         switch store.state.scope {
         case .games:
           LeaderboardResultsView(
-            store: store.scope(state: \.solo, action: \.solo),
+            store: store.scope(\.solo, action: \.solo),
             title: Text("Solo"),
             subtitle: Text("\(store.solo.resultEnvelope?.outOf ?? 0) players"),
             isFilterable: true,
@@ -180,7 +180,7 @@ public struct LeaderboardView: View {
             timeScopeMenu: VStack(alignment: .trailing, spacing: .grid(2)) {
               ForEach([TimeScope.lastDay, .lastWeek, .allTime], id: \.self) { scope in
                 Button(scope.displayTitle) {
-                  store.send(.solo(.timeScopeChanged(scope)), animation: .default)
+                  withAnimation { _ = store.send(.solo(.timeScopeChanged(scope))) }
                 }
                 .disabled(store.solo.timeScope == scope)
                 .opacity(store.solo.timeScope == scope ? 0.3 : 1)
@@ -191,7 +191,7 @@ public struct LeaderboardView: View {
 
         case .vocab:
           LeaderboardResultsView(
-            store: store.scope(state: \.vocab, action: \.vocab),
+            store: store.scope(\.vocab, action: \.vocab),
             title: (store.vocab.resultEnvelope?.outOf).flatMap {
               $0 == 0 ? nil : Text("\($0) words")
             },
@@ -202,7 +202,7 @@ public struct LeaderboardView: View {
             timeScopeMenu: VStack(alignment: .trailing, spacing: .grid(2)) {
               ForEach([TimeScope.lastDay, .lastWeek, .allTime, .interesting], id: \.self) { scope in
                 Button(scope.displayTitle) {
-                  store.send(.vocab(.timeScopeChanged(scope)), animation: .default)
+                  withAnimation { _ = store.send(.vocab(.timeScopeChanged(scope))) }
                 }
                 .disabled(store.vocab.timeScope == scope)
                 .opacity(store.vocab.timeScope == scope ? 0.3 : 1)
@@ -226,7 +226,7 @@ public struct LeaderboardView: View {
       title: Text("Leaderboards")
     )
     .sheet(
-      item: $store.scope(state: \.destination?.cubePreview, action: \.destination.cubePreview)
+      item: $store.scope(\.destination?.cubePreview, action: \.destination.cubePreview)
     ) { store in
       CubePreviewView(store: store)
     }

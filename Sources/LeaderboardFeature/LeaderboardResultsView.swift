@@ -161,7 +161,7 @@ where
         Spacer()
 
         Button {
-          store.send(.tappedTimeScopeLabel, animation: .default)
+          withAnimation { _ = store.send(.tappedTimeScopeLabel) }
         } label: {
           HStack {
             self.timeScopeLabel
@@ -266,7 +266,7 @@ where
         store.isTimeScopeMenuVisible
           ? Color.black.opacity(0.4)
             .onTapGesture {
-              store.send(.dismissTimeScopeMenu, animation: .default)
+              withAnimation { _ = store.send(.dismissTimeScopeMenu) }
             }
           : nil
       )

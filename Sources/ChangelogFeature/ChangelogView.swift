@@ -137,14 +137,14 @@ public struct ChangelogView: View {
         Text("What's new?")
           .font(.largeTitle)
 
-        ForEach(store.scope(state: \.whatsNew, action: \.changelog)) { store in
+        ForEach(store.scope(\.whatsNew, action: \.changelog)) { store in
           ChangeView(currentBuild: self.store.currentBuild, store: store)
         }
 
         Text("Past updates")
           .font(.largeTitle)
 
-        ForEach(store.scope(state: \.pastUpdates, action: \.changelog)) { store in
+        ForEach(store.scope(\.pastUpdates, action: \.changelog)) { store in
           ChangeView(currentBuild: self.store.currentBuild, store: store)
         }
       }

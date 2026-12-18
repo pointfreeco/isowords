@@ -45,7 +45,7 @@ struct LeaderboardLinkView: View {
         )
       )
       .navigationDestination(
-        item: $store.scope(state: \.destination?.leaderboard, action: \.destination.leaderboard)
+        item: $store.scope(\.destination?.leaderboard, action: \.destination.leaderboard)
       ) { store in
         LeaderboardView(store: store)
       }

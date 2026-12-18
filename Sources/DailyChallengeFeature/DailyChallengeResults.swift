@@ -32,7 +32,7 @@ public struct DailyChallengeResults {
   public init() {}
 
   public var body: some ReducerOf<Self> {
-    Scope(state: \.leaderboardResults, action: \.leaderboardResults) {
+    Scope(\.leaderboardResults, action: \.leaderboardResults) {
       LeaderboardResults(loadResults: self.apiClient.loadDailyChallengeResults)
     }
 
@@ -97,7 +97,7 @@ public struct DailyChallengeResultsView: View {
 
   public var body: some View {
     LeaderboardResultsView(
-      store: store.scope(state: \.leaderboardResults, action: \.leaderboardResults),
+      store: store.scope(\.leaderboardResults, action: \.leaderboardResults),
       title: Text("Daily Challenge"),
       subtitle: (store.leaderboardResults.resultEnvelope?.outOf)
         .flatMap { $0 == 0 ? nil : Text("\($0) players") },

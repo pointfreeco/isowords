@@ -279,7 +279,6 @@ public struct Home {
         await self.listenForGameCenterEvents(send: send)
         _ = await authenticate
       }
-      .animation()
 
     case .weekInReviewResponse(.failure):
       return .none
@@ -305,10 +304,11 @@ public struct Home {
           timeZone: self.timeZone.identifier
         )
       )
-      await send(.authenticationResponse(currentPlayerEnvelope))
+      await send(.authenticationResponse(currentPlayerEnvelope), animation: .default)
 
       async let serverConfigResponse: Void = send(
-        .serverConfigResponse(self.serverConfig.refresh())
+        .serverConfigResponse(self.serverConfig.refresh()),
+        animation: .default
       )
 
       async let dailyChallengeResponse: Void = send(
@@ -319,7 +319,8 @@ public struct Home {
               as: [FetchTodaysDailyChallengeResponse].self
             )
           }
-        )
+        ),
+        animation: .default
       )
       async let weekInReviewResponse: Void = send(
         .weekInReviewResponse(
@@ -329,7 +330,8 @@ public struct Home {
               as: FetchWeekInReviewResponse.self
             )
           }
-        )
+        ),
+        animation: .default
       )
       async let activeMatchesResponse: Void = send(
         .activeMatchesResponse(
@@ -337,7 +339,8 @@ public struct Home {
             try await self.gameCenter
               .loadActiveMatches(now: self.now)
           }
-        )
+        ),
+        animation: .default
       )
       _ = try await (
         serverConfigResponse, dailyChallengeResponse, weekInReviewResponse, activeMatchesResponse
@@ -356,7 +359,8 @@ public struct Home {
               try await self.gameCenter
                 .loadActiveMatches(now: self.now)
             }
-          )
+          ),
+          animation: .default
         )
       default:
         break
@@ -399,7 +403,7 @@ public struct HomeView: View {
               Spacer()
 
               Button {
-                store.send(.howToPlayButtonTapped, animation: .default)
+                withAnimation { _ = store.send(.howToPlayButtonTapped) }
               } label: {
                 Image(systemName: "questionmark.circle")
               }
@@ -426,7 +430,7 @@ public struct HomeView: View {
                 .screenEdgePadding(.horizontal)
 
               ActiveGamesView(
-                store: store.scope(state: \.activeGames, action: \.activeGames),
+                store: store.scope(\.activeGames, action: \.activeGames),
                 showMenuItems: true
               )
               .foregroundColor(self.colorScheme == .dark ? .hex(0xE9A27C) : .isowordsBlack)
@@ -475,18 +479,18 @@ public struct HomeView: View {
           .ignoresSafeArea()
       )
 
-      if let store = store.scope(state: \.nagBanner, action: \.nagBanner.presented) {
+      if let store = store.scope(\.nagBanner, action: \.nagBanner.presented) {
         NagBannerView(store: store)
       }
     }
     .navigationBarHidden(true)
     .navigationDestination(
-      item: $store.scope(state: \.destination?.settings, action: \.destination.settings)
+      item: $store.scope(\.destination?.settings, action: \.destination.settings)
     ) { store in
       SettingsView(store: store, navPresentationStyle: .navigation)
     }
     .sheet(
-      item: $store.scope(state: \.destination?.changelog, action: \.destination.changelog)
+      item: $store.scope(\.destination?.changelog, action: \.destination.changelog)
     ) { store in
       ChangelogView(store: store)
     }

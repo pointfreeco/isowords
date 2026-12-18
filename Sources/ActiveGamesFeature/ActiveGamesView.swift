@@ -69,7 +69,7 @@ public struct ActiveGamesView: View {
               .fontWeight(.medium)
               + Text("\nleft to play!")
               .foregroundColor(self.color.opacity(0.4)),
-            tapAction: { store.send(.dailyChallengeTapped, animation: .default) },
+            tapAction: { withAnimation { _ = store.send(.dailyChallengeTapped) } },
             title: Text("Daily challenge")
           )
         }
@@ -82,7 +82,7 @@ public struct ActiveGamesView: View {
               title: Text("Resume")
             ),
             message: soloMessage(inProgressGame: inProgressGame),
-            tapAction: { store.send(.soloTapped, animation: .default) },
+            tapAction: { withAnimation { _ = store.send(.soloTapped) } },
             title: Text("Solo")
           )
         }
@@ -100,7 +100,7 @@ public struct ActiveGamesView: View {
           ActiveGameCard(
             button: turnBasedButton(match: match),
             message: turnBasedMessage(match: match),
-            tapAction: { store.send(.turnBasedGameTapped(match.id), animation: .default) },
+            tapAction: { withAnimation { _ = store.send(.turnBasedGameTapped(match.id)) } },
             buttonAction: self.showMenuItems
               ? sendReminderAction.map { action in { store.send(action) } }
               : nil,
