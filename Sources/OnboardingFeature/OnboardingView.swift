@@ -305,7 +305,9 @@ public struct Onboarding {
             .step12_CubeIsShaking where state.game.selectedWordString.isRemove,
             .step16_FindAnyWord where self.dictionary.contains(state.game.selectedWordString, .en):
             state.step.next()
-            return .send(.game(.submitButtonTapped(reaction: nil)), animation: .default)
+            return .run { send in
+              await send(.game(.submitButtonTapped(reaction: nil)), animation: .default)
+            }
 
           default:
             state.game.selectedWord = []
