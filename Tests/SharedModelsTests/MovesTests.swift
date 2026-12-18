@@ -54,6 +54,6 @@ class MovesTests: XCTestCase {
 
     expectNoDifference(decodedMove, move)
 
-    assertSnapshot(matching: move, as: .json)
+    assertSnapshot(of: move, as: .json)
   }
 }

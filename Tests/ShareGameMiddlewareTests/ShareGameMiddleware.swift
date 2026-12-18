@@ -123,7 +123,7 @@ class ShareGameMiddlewareTests: XCTestCase {
     let middleware = siteMiddleware(environment: environment)
     let result = middleware(connection(from: request)).perform()
 
-    assertSnapshot(matching: result, as: .conn)
+    assertSnapshot(of: result, as: .conn)
   }
 
   func testSubmitShareGame() throws {
@@ -199,6 +199,6 @@ class ShareGameMiddlewareTests: XCTestCase {
     let middleware = siteMiddleware(environment: environment)
     let result = middleware(connection(from: request)).perform()
 
-    assertSnapshot(matching: result, as: .conn)
+    assertSnapshot(of: result, as: .conn)
   }
 }

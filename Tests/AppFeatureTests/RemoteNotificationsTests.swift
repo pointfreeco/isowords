@@ -12,8 +12,8 @@ import XCTest
 class RemoteNotificationsTests: XCTestCase {
   @MainActor
   func testRegisterForRemoteNotifications_OnActivate_Authorized() async {
-    let didRegisterForRemoteNotifications = ActorIsolated(false)
-    let requestedAuthorizationOptions = ActorIsolated<UNAuthorizationOptions?>(nil)
+    let didRegisterForRemoteNotifications = LockIsolated(false)
+    let requestedAuthorizationOptions = LockIsolated<UNAuthorizationOptions?>(nil)
 
     let store = TestStore(
       initialState: AppReducer.State()
@@ -23,13 +23,13 @@ class RemoteNotificationsTests: XCTestCase {
       $0.didFinishLaunching()
       $0.build.number = { 80 }
       $0.remoteNotifications.register = {
-        await didRegisterForRemoteNotifications.setValue(true)
+        didRegisterForRemoteNotifications.setValue(true)
       }
       $0.userNotifications.getNotificationSettings = {
         .init(authorizationStatus: .authorized)
       }
       $0.userNotifications.requestAuthorization = { options in
-        await requestedAuthorizationOptions.setValue(options)
+        requestedAuthorizationOptions.setValue(options)
         return true
       }
     }
@@ -37,8 +37,8 @@ class RemoteNotificationsTests: XCTestCase {
     // Register remote notifications on .didFinishLaunching
 
     let task = await store.send(.appDelegate(.didFinishLaunching))
-    await requestedAuthorizationOptions.withValue { expectNoDifference($0, [.alert, .sound]) }
-    await didRegisterForRemoteNotifications.withValue { XCTAssertTrue($0) }
+    requestedAuthorizationOptions.withValue { expectNoDifference($0, [.alert, .sound]) }
+    didRegisterForRemoteNotifications.withValue { XCTAssertTrue($0) }
 
     store.dependencies.apiClient.override(
       route: .push(
@@ -51,10 +51,10 @@ class RemoteNotificationsTests: XCTestCase {
 
     // Register remote notifications on .didChangeScenePhase(.active)
 
-    await didRegisterForRemoteNotifications.setValue(false)
+    didRegisterForRemoteNotifications.setValue(false)
 
     await store.send(.didChangeScenePhase(.active))
-    await didRegisterForRemoteNotifications.withValue { XCTAssertTrue($0) }
+    didRegisterForRemoteNotifications.withValue { XCTAssertTrue($0) }
 
     store.dependencies.apiClient.override(
       route: .push(
@@ -70,21 +70,21 @@ class RemoteNotificationsTests: XCTestCase {
 
   @MainActor
   func testRegisterForRemoteNotifications_NotAuthorized() async {
-    let didRegisterForRemoteNotifications = ActorIsolated(false)
-    let requestedAuthorizationOptions = ActorIsolated<UNAuthorizationOptions?>(nil)
+    let didRegisterForRemoteNotifications = LockIsolated(false)
+    let requestedAuthorizationOptions = LockIsolated<UNAuthorizationOptions?>(nil)
 
     let store = TestStore(initialState: AppReducer.State()) {
       AppReducer()
     } withDependencies: {
       $0.didFinishLaunching()
       $0.remoteNotifications.register = {
-        await didRegisterForRemoteNotifications.setValue(true)
+        didRegisterForRemoteNotifications.setValue(true)
       }
       $0.userNotifications.getNotificationSettings = {
         .init(authorizationStatus: .notDetermined)
       }
       $0.userNotifications.requestAuthorization = { options in
-        await requestedAuthorizationOptions.setValue(options)
+        requestedAuthorizationOptions.setValue(options)
         return true
       }
     }

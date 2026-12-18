@@ -30,20 +30,16 @@ let appStoreViewConfigs: [String: SnapshotConfig] = [
 ]
 
 class AppStoreSnapshotTests: XCTestCase {
-  static override func setUp() {
-    super.setUp()
-    SnapshotTesting.diffTool = "ksdiff"
+  override func invokeTest() {
+    withSnapshotTesting(diffTool: .ksdiff) {
+      super.invokeTest()
+    }
   }
 
   override func setUpWithError() throws {
     try super.setUpWithError()
     try XCTSkipIf(!Styleguide.registerFonts())
 //    isRecording = true
-  }
-
-  override func tearDown() {
-    isRecording = false
-    super.tearDown()
   }
 
   func test_1_SoloGame() {

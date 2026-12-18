@@ -6,10 +6,15 @@ import Styleguide
 import XCTest
 
 class DailyChallengeViewTests: XCTestCase {
+  override func invokeTest() {
+    withSnapshotTesting(diffTool: .ksdiff) {
+      super.invokeTest()
+    }
+  }
+
   override class func setUp() {
     super.setUp()
     Styleguide.registerFonts()
-    SnapshotTesting.diffTool = "ksdiff"
   }
 
   override func setUpWithError() throws {
@@ -20,7 +25,7 @@ class DailyChallengeViewTests: XCTestCase {
 
   func testDefault() {
     assertSnapshot(
-      matching: DailyChallengeView(
+      of: DailyChallengeView(
         store: .init(initialState: .init()) {
         }
       )
@@ -31,7 +36,7 @@ class DailyChallengeViewTests: XCTestCase {
 
   func testTimedGamePlayed_UnlimitedGameResumable() {
     assertSnapshot(
-      matching: DailyChallengeView(
+      of: DailyChallengeView(
         store: Store(
           initialState: DailyChallengeReducer.State(
             dailyChallenges: [

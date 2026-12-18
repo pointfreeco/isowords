@@ -7,7 +7,7 @@ import XCTest
 class GameCoreTests: XCTestCase {
   @MainActor
   func testForfeitTurnBasedGame() async {
-    let didEndMatchInTurn = ActorIsolated(false)
+    let didEndMatchInTurn = LockIsolated(false)
 
     var gameState = Game.State(inProgressGame: .mock)
     gameState.gameContext = .turnBased(
@@ -24,7 +24,7 @@ class GameCoreTests: XCTestCase {
       $0.audioPlayer.stop = { _ in }
       $0.gameCenter.localPlayer.localPlayer = { .authenticated }
       $0.gameCenter.turnBasedMatch.endMatchInTurn = { _ in
-        await didEndMatchInTurn.setValue(true)
+        didEndMatchInTurn.setValue(true)
       }
     }
 
@@ -63,7 +63,7 @@ class GameCoreTests: XCTestCase {
       )
     }
 
-    await didEndMatchInTurn.withValue { expectNoDifference($0, true) }
+    didEndMatchInTurn.withValue { expectNoDifference($0, true) }
     await store.finish()
   }
 }

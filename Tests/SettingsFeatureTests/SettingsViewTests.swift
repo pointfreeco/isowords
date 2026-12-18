@@ -6,16 +6,21 @@ import UserSettingsClient
 import XCTest
 
 class SettingsViewTests: XCTestCase {
+  override func invokeTest() {
+    withSnapshotTesting(diffTool: .ksdiff) {
+      super.invokeTest()
+    }
+  }
+
   override func setUpWithError() throws {
     try super.setUpWithError()
     try XCTSkipIf(!Styleguide.registerFonts())
-    diffTool = "ksdiff"
 //    isRecording = true
   }
 
   func testBasics() {
     assertSnapshot(
-      matching: SettingsView(
+      of: SettingsView(
         store: .init(
           initialState: .init()
         ) {
@@ -26,7 +31,7 @@ class SettingsViewTests: XCTestCase {
     )
 
     assertSnapshot(
-      matching: SettingsView(
+      of: SettingsView(
         store: .init(
           initialState: .init(fullGameProduct: .success(.fullGame))
         ) {
@@ -37,7 +42,7 @@ class SettingsViewTests: XCTestCase {
     )
 
     assertSnapshot(
-      matching: SettingsView(
+      of: SettingsView(
         store: .init(
           initialState: .init(fullGamePurchasedAt: .mock)
         ) {
@@ -50,7 +55,7 @@ class SettingsViewTests: XCTestCase {
 
   func testNotifications() {
     assertSnapshot(
-      matching: NotificationsSettingsView(
+      of: NotificationsSettingsView(
         store: .init(
           initialState: .init()
         ) {
@@ -60,7 +65,7 @@ class SettingsViewTests: XCTestCase {
     )
 
     assertSnapshot(
-      matching: NotificationsSettingsView(
+      of: NotificationsSettingsView(
         store: .init(
           initialState: .init()
         ) {
@@ -74,7 +79,7 @@ class SettingsViewTests: XCTestCase {
 
   func testSound() {
     assertSnapshot(
-      matching: SoundsSettingsView(
+      of: SoundsSettingsView(
         store: .init(
           initialState: .init()
         ) {
@@ -84,7 +89,7 @@ class SettingsViewTests: XCTestCase {
     )
 
     assertSnapshot(
-      matching: SoundsSettingsView(
+      of: SoundsSettingsView(
         store: Store(
           initialState: Settings.State()
         ) {
@@ -100,7 +105,7 @@ class SettingsViewTests: XCTestCase {
 
   func testAppearance() {
     assertSnapshot(
-      matching: AppearanceSettingsView(
+      of: AppearanceSettingsView(
         store: .init(
           initialState: .init()
         ) {
@@ -112,7 +117,7 @@ class SettingsViewTests: XCTestCase {
 
   func testAccessibility() {
     assertSnapshot(
-      matching: AccessibilitySettingsView(
+      of: AccessibilitySettingsView(
         store: .init(
           initialState: .init()
         ) {
@@ -124,7 +129,7 @@ class SettingsViewTests: XCTestCase {
 
   func testPurchases() {
     assertSnapshot(
-      matching: PurchasesSettingsView(
+      of: PurchasesSettingsView(
         store: .init(
           initialState: .init()
         ) {
@@ -134,7 +139,7 @@ class SettingsViewTests: XCTestCase {
     )
 
     assertSnapshot(
-      matching: PurchasesSettingsView(
+      of: PurchasesSettingsView(
         store: .init(
           initialState: .init(fullGameProduct: .success(.fullGame))
         ) {
@@ -144,7 +149,7 @@ class SettingsViewTests: XCTestCase {
     )
 
     assertSnapshot(
-      matching: PurchasesSettingsView(
+      of: PurchasesSettingsView(
         store: .init(
           initialState: .init(fullGamePurchasedAt: .mock)
         ) {

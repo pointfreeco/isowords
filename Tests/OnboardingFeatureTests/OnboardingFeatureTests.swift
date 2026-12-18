@@ -15,7 +15,7 @@ class OnboardingFeatureTests: XCTestCase {
 
   @MainActor
   func testBasics_FirstLaunch() async {
-    let isFirstLaunchOnboardingKeySet = ActorIsolated(false)
+    let isFirstLaunchOnboardingKeySet = LockIsolated(false)
     
     let store = TestStore(initialState: Onboarding.State(presentationStyle: .firstLaunch)) {
       Onboarding()
@@ -32,7 +32,7 @@ class OnboardingFeatureTests: XCTestCase {
       $0.userDefaults.setBool = { value, key in
         expectNoDifference(key, "hasShownFirstLaunchOnboardingKey")
         expectNoDifference(value, true)
-        await isFirstLaunchOnboardingKeySet.setValue(true)
+        isFirstLaunchOnboardingKeySet.setValue(true)
       }
     }
 
@@ -333,12 +333,12 @@ class OnboardingFeatureTests: XCTestCase {
     await store.send(.getStartedButtonTapped)
     await store.receive(\.delegate.getStarted)
 
-    await isFirstLaunchOnboardingKeySet.withValue { XCTAssert($0) }
+    isFirstLaunchOnboardingKeySet.withValue { XCTAssert($0) }
   }
 
   @MainActor
   func testSkip_HasSeenOnboardingBefore() async {
-    let isFirstLaunchOnboardingKeySet = ActorIsolated(false)
+    let isFirstLaunchOnboardingKeySet = LockIsolated(false)
 
     let store = TestStore(initialState: Onboarding.State(presentationStyle: .help)) {
       Onboarding()
@@ -353,7 +353,7 @@ class OnboardingFeatureTests: XCTestCase {
       $0.userDefaults.setBool = { value, key in
         expectNoDifference(key, "hasShownFirstLaunchOnboardingKey")
         expectNoDifference(value, true)
-        await isFirstLaunchOnboardingKeySet.setValue(true)
+        isFirstLaunchOnboardingKeySet.setValue(true)
       }
     }
 
@@ -368,12 +368,12 @@ class OnboardingFeatureTests: XCTestCase {
 
     await store.receive(\.delegate.getStarted)
 
-    await isFirstLaunchOnboardingKeySet.withValue { XCTAssert($0) }
+    isFirstLaunchOnboardingKeySet.withValue { XCTAssert($0) }
   }
 
   @MainActor
   func testSkip_HasNotSeenOnboardingBefore() async {
-    let isFirstLaunchOnboardingKeySet = ActorIsolated(false)
+    let isFirstLaunchOnboardingKeySet = LockIsolated(false)
 
     let store = TestStore(initialState: Onboarding.State(presentationStyle: .firstLaunch)) {
       Onboarding()
@@ -388,7 +388,7 @@ class OnboardingFeatureTests: XCTestCase {
       $0.userDefaults.setBool = { value, key in
         expectNoDifference(key, "hasShownFirstLaunchOnboardingKey")
         expectNoDifference(value, true)
-        await isFirstLaunchOnboardingKeySet.setValue(true)
+        isFirstLaunchOnboardingKeySet.setValue(true)
       }
     }
 
@@ -428,6 +428,6 @@ class OnboardingFeatureTests: XCTestCase {
     await store.send(.getStartedButtonTapped)
     await store.receive(\.delegate.getStarted)
 
-    await isFirstLaunchOnboardingKeySet.withValue { XCTAssert($0) }
+    isFirstLaunchOnboardingKeySet.withValue { XCTAssert($0) }
   }
 }

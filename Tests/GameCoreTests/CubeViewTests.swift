@@ -6,9 +6,10 @@ import Styleguide
 import XCTest
 
 class CubeViewTests: XCTestCase {
-  override class func setUp() {
-    super.setUp()
-    SnapshotTesting.diffTool = "ksdiff"
+  override func invokeTest() {
+    withSnapshotTesting(diffTool: .ksdiff) {
+      super.invokeTest()
+    }
   }
 
   override func setUpWithError() throws {
@@ -550,7 +551,7 @@ class CubeViewTests: XCTestCase {
     )
 
     assertSnapshot(
-      matching: view,
+      of: view,
       as: .image(perceptualPrecision: 0.98, layout: .device(config: .iPhoneXsMax))
     )
   }

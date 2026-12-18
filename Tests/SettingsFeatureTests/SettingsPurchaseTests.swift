@@ -25,7 +25,7 @@ fileprivate extension DependencyValues {
 class SettingsPurchaseTests: XCTestCase {
   @MainActor
   func testUpgrade_HappyPath() async throws {
-    let didAddPaymentProductIdentifier = ActorIsolated<String?>(nil)
+    let didAddPaymentProductIdentifier = LockIsolated<String?>(nil)
     let storeKitObserver = AsyncStream<StoreKitClient.PaymentTransactionObserverEvent>
       .makeStream()
 
@@ -42,7 +42,7 @@ class SettingsPurchaseTests: XCTestCase {
       $0.apiClient.refreshCurrentPlayer = { .blobWithPurchase }
       $0.storeKit.addPayment = {
         let productIdentifier = $0.productIdentifier
-        await didAddPaymentProductIdentifier.setValue(productIdentifier)
+        didAddPaymentProductIdentifier.setValue(productIdentifier)
       }
       $0.storeKit.fetchProducts = { _ in
           .init(invalidProductIdentifiers: [], products: [.fullGame])
@@ -60,7 +60,7 @@ class SettingsPurchaseTests: XCTestCase {
     await store.send(.tappedProduct(.fullGame)) {
       $0.isPurchasing = true
     }
-    await didAddPaymentProductIdentifier.withValue {
+    didAddPaymentProductIdentifier.withValue {
       expectNoDifference($0, "xyz.isowords.full_game")
     }
     storeKitObserver.continuation.yield(.updatedTransactions([.purchasing]))
@@ -80,7 +80,7 @@ class SettingsPurchaseTests: XCTestCase {
 
   @MainActor
   func testRestore_HappyPath() async throws {
-    let didRestoreCompletedTransactions = ActorIsolated(false)
+    let didRestoreCompletedTransactions = LockIsolated(false)
     let storeKitObserver = AsyncStream<StoreKitClient.PaymentTransactionObserverEvent>
       .makeStream()
     let store = TestStore(
@@ -95,7 +95,7 @@ class SettingsPurchaseTests: XCTestCase {
       $0.apiClient.currentPlayer = { .some(.blobWithoutPurchase) }
       $0.apiClient.refreshCurrentPlayer = { .blobWithPurchase }
       $0.storeKit.restoreCompletedTransactions = {
-        await didRestoreCompletedTransactions.setValue(true)
+        didRestoreCompletedTransactions.setValue(true)
       }
       $0.storeKit.fetchProducts = { _ in
           .init(invalidProductIdentifiers: [], products: [.fullGame])
@@ -114,7 +114,7 @@ class SettingsPurchaseTests: XCTestCase {
       $0.isRestoring = true
     }
 
-    await didRestoreCompletedTransactions.withValue { expectNoDifference($0, true) }
+    didRestoreCompletedTransactions.withValue { expectNoDifference($0, true) }
     storeKitObserver.continuation.yield(.updatedTransactions([.restored]))
     storeKitObserver.continuation.yield(.removedTransactions([.restored]))
     storeKitObserver.continuation.yield(
@@ -133,7 +133,7 @@ class SettingsPurchaseTests: XCTestCase {
 
   @MainActor
   func testRestore_NoPurchasesPath() async throws {
-    let didRestoreCompletedTransactions = ActorIsolated(false)
+    let didRestoreCompletedTransactions = LockIsolated(false)
     let storeKitObserver = AsyncStream<StoreKitClient.PaymentTransactionObserverEvent>
       .makeStream()
     let store = TestStore(
@@ -147,7 +147,7 @@ class SettingsPurchaseTests: XCTestCase {
       }
       $0.apiClient.currentPlayer = { .some(.blobWithoutPurchase) }
       $0.storeKit.restoreCompletedTransactions = {
-        await didRestoreCompletedTransactions.setValue(true)
+        didRestoreCompletedTransactions.setValue(true)
       }
       $0.storeKit.fetchProducts = { _ in
           .init(invalidProductIdentifiers: [], products: [.fullGame])
@@ -166,7 +166,7 @@ class SettingsPurchaseTests: XCTestCase {
       $0.isRestoring = true
     }
 
-    await didRestoreCompletedTransactions.withValue { expectNoDifference($0, true) }
+    didRestoreCompletedTransactions.withValue { expectNoDifference($0, true) }
     storeKitObserver.continuation.yield(.restoreCompletedTransactionsFinished(transactions: []))
 
     await store.receive(\.paymentTransaction.restoreCompletedTransactionsFinished) {
@@ -179,7 +179,7 @@ class SettingsPurchaseTests: XCTestCase {
 
   @MainActor
   func testRestore_ErrorPath() async throws {
-    let didRestoreCompletedTransactions = ActorIsolated(false)
+    let didRestoreCompletedTransactions = LockIsolated(false)
     let storeKitObserver = AsyncStream<StoreKitClient.PaymentTransactionObserverEvent>
       .makeStream()
     let store = TestStore(
@@ -193,7 +193,7 @@ class SettingsPurchaseTests: XCTestCase {
       }
       $0.apiClient.currentPlayer = { .some(.blobWithoutPurchase) }
       $0.storeKit.restoreCompletedTransactions = {
-        await didRestoreCompletedTransactions.setValue(true)
+        didRestoreCompletedTransactions.setValue(true)
       }
       $0.storeKit.fetchProducts = { _ in
           .init(invalidProductIdentifiers: [], products: [.fullGame])
@@ -212,7 +212,7 @@ class SettingsPurchaseTests: XCTestCase {
       $0.isRestoring = true
     }
 
-    await didRestoreCompletedTransactions.withValue { XCTAssert($0) }
+    didRestoreCompletedTransactions.withValue { XCTAssert($0) }
 
     let restoreCompletedTransactionsError = NSError(domain: "", code: 1)
     storeKitObserver.continuation

@@ -242,8 +242,8 @@ class GameOverFeatureTests: XCTestCase {
   @MainActor
   func testRequestReviewOnClose() async {
     let mainRunLoop = RunLoop.test
-    let lastReviewRequestTimeIntervalSet = ActorIsolated<Double?>(nil)
-    let requestReviewCount = ActorIsolated(0)
+    let lastReviewRequestTimeIntervalSet = LockIsolated<Double?>(nil)
+    let requestReviewCount = LockIsolated(0)
     
     let completedGame = CompletedGame(
       cubes: .mock,
@@ -277,12 +277,12 @@ class GameOverFeatureTests: XCTestCase {
       }
       $0.mainRunLoop = mainRunLoop.eraseToAnyScheduler()
       $0.storeKit.requestReview = {
-        await requestReviewCount.withValue { $0 += 1 }
+        requestReviewCount.withValue { $0 += 1 }
       }
       $0.userDefaults.override(double: 0, forKey: "last-review-request-timeinterval")
       $0.userDefaults.setDouble = { double, key in
         if key == "last-review-request-timeinterval" {
-          await lastReviewRequestTimeIntervalSet.setValue(double)
+          lastReviewRequestTimeIntervalSet.setValue(double)
         }
       }
       $0.dismissGame = DismissEffect {}
@@ -291,8 +291,8 @@ class GameOverFeatureTests: XCTestCase {
     // Assert that the first time game over appears we do not request review
     await store.send(.closeButtonTapped)
     await mainRunLoop.advance()
-    await requestReviewCount.withValue { expectNoDifference($0, 0) }
-    await lastReviewRequestTimeIntervalSet.withValue { expectNoDifference($0, nil) }
+    requestReviewCount.withValue { expectNoDifference($0, 0) }
+    lastReviewRequestTimeIntervalSet.withValue { expectNoDifference($0, nil) }
 
     // Assert that once the player plays enough games then a review request is made
     store.dependencies.database.fetchStats = {
@@ -306,14 +306,14 @@ class GameOverFeatureTests: XCTestCase {
       )
     }
     await store.send(.closeButtonTapped).finish()
-    await requestReviewCount.withValue { expectNoDifference($0, 1) }
-    await lastReviewRequestTimeIntervalSet.withValue { expectNoDifference($0, 0) }
+    requestReviewCount.withValue { expectNoDifference($0, 1) }
+    lastReviewRequestTimeIntervalSet.withValue { expectNoDifference($0, 0) }
 
     // Assert that when more than a week of time passes we again request review
     await mainRunLoop.advance(by: .seconds(60 * 60 * 24 * 7))
     await store.send(.closeButtonTapped).finish()
-    await requestReviewCount.withValue { expectNoDifference($0, 2) }
-    await lastReviewRequestTimeIntervalSet.withValue { expectNoDifference($0, 60 * 60 * 24 * 7) }
+    requestReviewCount.withValue { expectNoDifference($0, 2) }
+    lastReviewRequestTimeIntervalSet.withValue { expectNoDifference($0, 60 * 60 * 24 * 7) }
   }
 
   @MainActor

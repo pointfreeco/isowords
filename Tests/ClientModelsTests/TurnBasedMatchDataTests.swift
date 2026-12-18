@@ -39,6 +39,6 @@ class TurnBasedMatchDataTests: XCTestCase {
 
     expectNoDifference(decodedTurnBasedMatchData, turnBasedMatchData)
 
-    assertSnapshot(matching: turnBasedMatchData, as: .json)
+    assertSnapshot(of: turnBasedMatchData, as: .json)
   }
 }

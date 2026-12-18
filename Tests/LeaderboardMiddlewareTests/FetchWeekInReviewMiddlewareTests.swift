@@ -41,6 +41,6 @@ class FetchWeekInReviewMiddlewareTests: XCTestCase {
     )
     let result = middleware(connection(from: request)).perform()
 
-    assertSnapshot(matching: result, as: .conn)
+    assertSnapshot(of: result, as: .conn)
   }
 }

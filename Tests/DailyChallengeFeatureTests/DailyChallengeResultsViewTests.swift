@@ -7,16 +7,21 @@ import Styleguide
 import XCTest
 
 class DailyChallengeResultsViewTests: XCTestCase {
+  override func invokeTest() {
+    withSnapshotTesting(diffTool: .ksdiff) {
+      super.invokeTest()
+    }
+  }
+
   override func setUpWithError() throws {
     try super.setUpWithError()
     try XCTSkipIf(!Styleguide.registerFonts())
-    diffTool = "ksdiff"
 //    isRecording = true
   }
 
   func testDefault() {
     assertSnapshot(
-      matching: DailyChallengeResultsView(
+      of: DailyChallengeResultsView(
         store: Store(
           initialState: DailyChallengeResults.State(
             leaderboardResults: .init(
@@ -47,7 +52,7 @@ class DailyChallengeResultsViewTests: XCTestCase {
 
   func testTimeScopeOpenedLoading() {
     assertSnapshot(
-      matching: DailyChallengeResultsView(
+      of: DailyChallengeResultsView(
         store: Store(
           initialState: DailyChallengeResults.State(
             leaderboardResults: .init(
@@ -88,7 +93,7 @@ class DailyChallengeResultsViewTests: XCTestCase {
     }
 
     assertSnapshot(
-      matching: DailyChallengeResultsView(
+      of: DailyChallengeResultsView(
         store: Store(
           initialState: DailyChallengeResults.State(
             history: .init(

@@ -18,7 +18,7 @@ class UpgradeInterstitialFeatureTests: XCTestCase {
     await withMainSerialExecutor {
       let dismissed = LockIsolated(false)
 
-      let paymentAdded = ActorIsolated<String?>(nil)
+      let paymentAdded = LockIsolated<String?>(nil)
 
       let observer = AsyncStream<StoreKitClient.PaymentTransactionObserverEvent>
         .makeStream()
@@ -49,7 +49,7 @@ class UpgradeInterstitialFeatureTests: XCTestCase {
         $0.serverConfig.config = { .init() }
         $0.storeKit.addPayment = {
           let productIdentifier = $0.productIdentifier
-          await paymentAdded.setValue(productIdentifier)
+          paymentAdded.setValue(productIdentifier)
         }
         $0.storeKit.observer = { observer.stream }
         $0.storeKit.fetchProducts = { _ in
@@ -74,7 +74,7 @@ class UpgradeInterstitialFeatureTests: XCTestCase {
       }
 
       observer.continuation.yield(.updatedTransactions(transactions))
-      await paymentAdded.withValue {
+      paymentAdded.withValue {
         expectNoDifference($0, "co.pointfree.isowords_testing.full_game")
       }
 

@@ -5,16 +5,21 @@ import UpgradeInterstitialFeature
 import XCTest
 
 class UpgradeInterstitialViewTests: XCTestCase {
+  override func invokeTest() {
+    withSnapshotTesting(diffTool: .ksdiff) {
+      super.invokeTest()
+    }
+  }
+
   override func setUpWithError() throws {
     try super.setUpWithError()
     try XCTSkipIf(!Styleguide.registerFonts())
-    SnapshotTesting.diffTool = "ksdiff"
 //    isRecording = true
   }
 
   func testBeginning() {
     assertSnapshot(
-      matching: UpgradeInterstitialView(
+      of: UpgradeInterstitialView(
         store: Store(
           initialState: UpgradeInterstitial.State(
             fullGameProduct: .init(
@@ -39,7 +44,7 @@ class UpgradeInterstitialViewTests: XCTestCase {
 
   func testCountdownComplete() {
     assertSnapshot(
-      matching: UpgradeInterstitialView(
+      of: UpgradeInterstitialView(
         store: .init(
           initialState: .init(secondsPassedCount: 15, upgradeInterstitialDuration: 15)
         ) {

@@ -65,6 +65,6 @@ class VocabMiddlewareTests: XCTestCase {
     let middleware = siteMiddleware(environment: environment)
     let result = middleware(connection(from: request)).perform()
 
-    assertSnapshot(matching: result, as: .conn)
+    assertSnapshot(of: result, as: .conn)
   }
 }

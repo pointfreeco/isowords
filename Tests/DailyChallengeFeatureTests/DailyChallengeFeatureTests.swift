@@ -153,7 +153,7 @@ class DailyChallengeFeatureTests: XCTestCase {
 
   @MainActor
   func testNotifications_GrantAccess() async {
-    let didRegisterForRemoteNotifications = ActorIsolated(false)
+    let didRegisterForRemoteNotifications = LockIsolated(false)
 
     let store = TestStore(initialState: DailyChallengeReducer.State()) {
       DailyChallengeReducer()
@@ -163,7 +163,7 @@ class DailyChallengeFeatureTests: XCTestCase {
       }
       $0.userNotifications.requestAuthorization = { _ in true }
       $0.remoteNotifications.register = {
-        await didRegisterForRemoteNotifications.setValue(true)
+        didRegisterForRemoteNotifications.setValue(true)
       }
       $0.mainRunLoop = .immediate
     }
@@ -183,7 +183,7 @@ class DailyChallengeFeatureTests: XCTestCase {
       $0.destination = nil
     }
 
-    await didRegisterForRemoteNotifications.withValue { expectNoDifference($0, true) }
+    didRegisterForRemoteNotifications.withValue { expectNoDifference($0, true) }
   }
 
   @MainActor

@@ -17,7 +17,7 @@ class GameOverViewTests: XCTestCase {
 
   func testSolo() {
     assertSnapshot(
-      matching: GameOverView(
+      of: GameOverView(
         store: Store(
           initialState: GameOver.State(
             completedGame: .init(
@@ -45,7 +45,7 @@ class GameOverViewTests: XCTestCase {
 
   func testDailyChallenge() {
     assertSnapshot(
-      matching: GameOverView(
+      of: GameOverView(
         store: .init(
           initialState: .init(
             completedGame: .fetchedResponse,
@@ -71,7 +71,7 @@ class GameOverViewTests: XCTestCase {
     completedGame.moves = turnBasedGame.moves
 
     assertSnapshot(
-      matching: GameOverView(
+      of: GameOverView(
         store: Store(
           initialState: GameOver.State(
             completedGame: completedGame,

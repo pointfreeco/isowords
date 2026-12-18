@@ -63,7 +63,7 @@ class SettingsFeatureTests: XCTestCase {
 
   @MainActor
   func testEnableNotifications_NotDetermined_GrantAuthorization() async {
-    let didRegisterForRemoteNotifications = ActorIsolated(false)
+    let didRegisterForRemoteNotifications = LockIsolated(false)
 
     let store = TestStore(
       initialState: Settings.State()
@@ -81,7 +81,7 @@ class SettingsFeatureTests: XCTestCase {
       }
       $0.userNotifications.requestAuthorization = { _ in true }
       $0.remoteNotifications.register = {
-        await didRegisterForRemoteNotifications.setValue(true)
+        didRegisterForRemoteNotifications.setValue(true)
       }
     }
 
@@ -103,7 +103,7 @@ class SettingsFeatureTests: XCTestCase {
 
     await store.receive(\.userNotificationAuthorizationResponse.success)
 
-    await didRegisterForRemoteNotifications.withValue { XCTAssert($0) }
+    didRegisterForRemoteNotifications.withValue { XCTAssert($0) }
 
     await task.cancel()
   }
@@ -190,7 +190,7 @@ class SettingsFeatureTests: XCTestCase {
 
   @MainActor
   func testNotifications_PreviouslyDenied() async {
-    let openedUrl = ActorIsolated<URL?>(nil)
+    let openedUrl = LockIsolated<URL?>(nil)
     let store = TestStore(
       initialState: Settings.State()
     ) {
@@ -202,7 +202,7 @@ class SettingsFeatureTests: XCTestCase {
         "settings:isowords//isowords/settings"
       }
       $0.applicationClient.open = { url, _ in
-        await openedUrl.setValue(url)
+        openedUrl.setValue(url)
         return true
       }
       $0.fileClient.save = { @Sendable _, _ in }
@@ -234,7 +234,7 @@ class SettingsFeatureTests: XCTestCase {
       $0.alert = nil
     }
 
-    await openedUrl.withValue {
+    openedUrl.withValue {
       expectNoDifference($0, URL(string: "settings:isowords//isowords/settings")!)
     }
 
@@ -306,14 +306,14 @@ class SettingsFeatureTests: XCTestCase {
 
   @MainActor
   func testSetMusicVolume() async {
-    let setMusicVolume = ActorIsolated<Float?>(nil)
+    let setMusicVolume = LockIsolated<Float?>(nil)
     let store = TestStore(
       initialState: Settings.State()
     ) {
       Settings()
     } withDependencies: {
       $0.setUpDefaults()
-      $0.audioPlayer.setGlobalVolumeForMusic = { await setMusicVolume.setValue($0) }
+      $0.audioPlayer.setGlobalVolumeForMusic = { setMusicVolume.setValue($0) }
     }
 
     var userSettings = store.state.userSettings
@@ -322,12 +322,12 @@ class SettingsFeatureTests: XCTestCase {
       $0.userSettings.musicVolume = 0.5
     }
 
-    await setMusicVolume.withValue { expectNoDifference($0, 0.5) }
+    setMusicVolume.withValue { expectNoDifference($0, 0.5) }
   }
 
   @MainActor
   func testSetSoundEffectsVolume() async {
-    let setSoundEffectsVolume = ActorIsolated<Float?>(nil)
+    let setSoundEffectsVolume = LockIsolated<Float?>(nil)
     let store = TestStore(
       initialState: Settings.State()
     ) {
@@ -335,7 +335,7 @@ class SettingsFeatureTests: XCTestCase {
     } withDependencies: {
       $0.setUpDefaults()
       $0.audioPlayer.setGlobalVolumeForSoundEffects = {
-        await setSoundEffectsVolume.setValue($0)
+        setSoundEffectsVolume.setValue($0)
       }
     }
 
@@ -345,14 +345,14 @@ class SettingsFeatureTests: XCTestCase {
       $0.userSettings.soundEffectsVolume = 0.5
     }
 
-    await setSoundEffectsVolume.withValue { expectNoDifference($0, 0.5) }
+    setSoundEffectsVolume.withValue { expectNoDifference($0, 0.5) }
   }
 
   // MARK: - Appearance
 
   @MainActor
   func testSetColorScheme() async {
-    let overriddenUserInterfaceStyle = ActorIsolated<UIUserInterfaceStyle?>(nil)
+    let overriddenUserInterfaceStyle = LockIsolated<UIUserInterfaceStyle?>(nil)
     let store = TestStore(
       initialState: Settings.State()
     ) {
@@ -360,7 +360,7 @@ class SettingsFeatureTests: XCTestCase {
     } withDependencies: {
       $0.setUpDefaults()
       $0.applicationClient.setUserInterfaceStyle = {
-        await overriddenUserInterfaceStyle.setValue($0)
+        overriddenUserInterfaceStyle.setValue($0)
       }
     }
 
@@ -369,18 +369,18 @@ class SettingsFeatureTests: XCTestCase {
     await store.send(.set(\.userSettings, userSettings)) {
       $0.userSettings.colorScheme = .light
     }
-    await overriddenUserInterfaceStyle.withValue { expectNoDifference($0, .light) }
+    overriddenUserInterfaceStyle.withValue { expectNoDifference($0, .light) }
 
     userSettings.colorScheme = .system
     await store.send(.set(\.userSettings, userSettings)) {
       $0.userSettings.colorScheme = .system
     }
-    await overriddenUserInterfaceStyle.withValue { expectNoDifference($0, .unspecified) }
+    overriddenUserInterfaceStyle.withValue { expectNoDifference($0, .unspecified) }
   }
 
   @MainActor
   func testSetAppIcon() async {
-    let overriddenIconName = ActorIsolated<String?>(nil)
+    let overriddenIconName = LockIsolated<String?>(nil)
     let store = TestStore(
       initialState: Settings.State()
     ) {
@@ -388,7 +388,7 @@ class SettingsFeatureTests: XCTestCase {
     } withDependencies: {
       $0.setUpDefaults()
       $0.applicationClient.setAlternateIconName = {
-        await overriddenIconName.setValue($0)
+        overriddenIconName.setValue($0)
       }
     }
 
@@ -397,12 +397,12 @@ class SettingsFeatureTests: XCTestCase {
     await store.send(.set(\.userSettings, userSettings)) {
       $0.userSettings.appIcon = .icon2
     }
-    await overriddenIconName.withValue { expectNoDifference($0, "icon-2") }
+    overriddenIconName.withValue { expectNoDifference($0, "icon-2") }
   }
 
   @MainActor
   func testUnsetAppIcon() async {
-    let overriddenIconName = ActorIsolated<String?>(nil)
+    let overriddenIconName = LockIsolated<String?>(nil)
     let store = TestStore(
       initialState: Settings.State()
     ) {
@@ -411,7 +411,7 @@ class SettingsFeatureTests: XCTestCase {
       $0.setUpDefaults()
       $0.applicationClient.alternateIconName = { "icon-2" }
       $0.applicationClient.setAlternateIconName = {
-        await overriddenIconName.setValue($0)
+        overriddenIconName.setValue($0)
       }
       $0.mainQueue = .immediate
       $0.serverConfig.config = { .init() }
@@ -433,7 +433,7 @@ class SettingsFeatureTests: XCTestCase {
     await store.send(.set(\.userSettings, userSettings)) {
       $0.userSettings.appIcon = nil
     }
-    await overriddenIconName.withValue { XCTAssertNil($0) }
+    overriddenIconName.withValue { XCTAssertNil($0) }
 
     await task.cancel()
   }
@@ -442,16 +442,16 @@ class SettingsFeatureTests: XCTestCase {
 
   @MainActor
   func testSetApiBaseUrl() async {
-    let setBaseUrl = ActorIsolated<URL?>(nil)
-    let didLogout = ActorIsolated(false)
+    let setBaseUrl = LockIsolated<URL?>(nil)
+    let didLogout = LockIsolated(false)
     let store = TestStore(
       initialState: Settings.State()
     ) {
       Settings()
     } withDependencies: {
       $0.setUpDefaults()
-      $0.apiClient.logout = { await didLogout.setValue(true) }
-      $0.apiClient.setBaseUrl = { await setBaseUrl.setValue($0) }
+      $0.apiClient.logout = { didLogout.setValue(true) }
+      $0.apiClient.setBaseUrl = { setBaseUrl.setValue($0) }
     }
 
     var developer = store.state.developer
@@ -459,8 +459,8 @@ class SettingsFeatureTests: XCTestCase {
     await store.send(.set(\.developer, developer)) {
       $0.developer.currentBaseUrl = .localhost
     }
-    await setBaseUrl.withValue { expectNoDifference($0, URL(string: "http://localhost:9876")!) }
-    await didLogout.withValue { XCTAssert($0) }
+    setBaseUrl.withValue { expectNoDifference($0, URL(string: "http://localhost:9876")!) }
+    didLogout.withValue { XCTAssert($0) }
   }
 
   @MainActor

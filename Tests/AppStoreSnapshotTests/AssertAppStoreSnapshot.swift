@@ -21,7 +21,7 @@ where
     transaction.disablesAnimations = true
     withTransaction(transaction) {
       assertSnapshot(
-        matching: AppStorePreview(
+        of: AppStorePreview(
           .image(layout: .device(config: config.viewImageConfig)),
           description: description,
           backgroundColor: backgroundColor

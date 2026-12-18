@@ -9,9 +9,10 @@ import Styleguide
 import XCTest
 
 class HomeFeatureTests: XCTestCase {
-  override class func setUp() {
-    super.setUp()
-    SnapshotTesting.diffTool = "ksdiff"
+  override func invokeTest() {
+    withSnapshotTesting(diffTool: .ksdiff) {
+      super.invokeTest()
+    }
   }
 
   override func setUpWithError() throws {
@@ -22,7 +23,7 @@ class HomeFeatureTests: XCTestCase {
 
   func testBasics() {
     assertSnapshot(
-      matching: HomeView(
+      of: HomeView(
         store: Store(
           initialState: Home.State(
             dailyChallenges: [
@@ -61,7 +62,7 @@ class HomeFeatureTests: XCTestCase {
 
   func testActiveGames_DailyChallenge_Solo() {
     assertSnapshot(
-      matching: HomeView(
+      of: HomeView(
         store: Store(
           initialState: Home.State(
             dailyChallenges: [],
@@ -82,7 +83,7 @@ class HomeFeatureTests: XCTestCase {
 
   func testActiveGames_Multiplayer() {
     assertSnapshot(
-      matching: HomeView(
+      of: HomeView(
         store: Store(
           initialState: Home.State(
             dailyChallenges: [],
@@ -129,7 +130,7 @@ class HomeFeatureTests: XCTestCase {
 
   func testActiveGames_StaleGame() {
     assertSnapshot(
-      matching: HomeView(
+      of: HomeView(
         store: Store(
           initialState: Home.State(
             dailyChallenges: [],

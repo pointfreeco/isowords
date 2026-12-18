@@ -60,7 +60,7 @@ class DailyChallengeMiddlewareTests: XCTestCase {
     )
     let result = middleware(connection(from: request)).perform()
 
-    assertSnapshot(matching: result, as: .conn)
+    assertSnapshot(of: result, as: .conn)
   }
 
   func testToday_Played() {
@@ -95,7 +95,7 @@ class DailyChallengeMiddlewareTests: XCTestCase {
     )
     let result = middleware(connection(from: request)).perform()
 
-    assertSnapshot(matching: result, as: .conn)
+    assertSnapshot(of: result, as: .conn)
   }
 
   func testStart_Unplayed() {
@@ -144,7 +144,7 @@ class DailyChallengeMiddlewareTests: XCTestCase {
     )
     let result = middleware(connection(from: request)).perform()
 
-    assertSnapshot(matching: result, as: .conn)
+    assertSnapshot(of: result, as: .conn)
   }
 
   func testSubmitScore_ValidSubmission() {

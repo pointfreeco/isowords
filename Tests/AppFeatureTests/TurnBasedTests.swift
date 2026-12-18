@@ -28,8 +28,8 @@ class TurnBasedTests: XCTestCase {
   @MainActor
   func testNewGame() async throws {
     try await withMainSerialExecutor {
-      let didEndTurnWithRequest = ActorIsolated<TurnBasedMatchClient.EndTurnRequest?>(nil)
-      let didSaveCurrentTurn = ActorIsolated(false)
+      let didEndTurnWithRequest = LockIsolated<TurnBasedMatchClient.EndTurnRequest?>(nil)
+      let didSaveCurrentTurn = LockIsolated(false)
 
       let listener = AsyncStreamProducer<LocalPlayerClient.ListenerEvent>()
 
@@ -91,10 +91,10 @@ class TurnBasedTests: XCTestCase {
         $0.gameCenter.localPlayer.authenticate = {}
         $0.gameCenter.localPlayer.listener = { listener.stream }
         $0.gameCenter.localPlayer.localPlayer = { .mock }
-        $0.gameCenter.turnBasedMatch.endTurn = { await didEndTurnWithRequest.setValue($0) }
+        $0.gameCenter.turnBasedMatch.endTurn = { didEndTurnWithRequest.setValue($0) }
         $0.gameCenter.turnBasedMatch.loadMatches = { [] }
         $0.gameCenter.turnBasedMatch.saveCurrentTurn = { _, _ in
-          await didSaveCurrentTurn.setValue(true)
+          didSaveCurrentTurn.setValue(true)
         }
         $0.gameCenter.turnBasedMatchmakerViewController.dismiss = {}
         $0.gameCenter.turnBasedMatchmakerViewController.present = { @Sendable _ in }
@@ -165,7 +165,7 @@ class TurnBasedTests: XCTestCase {
 
       await self.mainRunLoop.advance()
 
-      await didSaveCurrentTurn.withValue { XCTAssert($0) }
+      didSaveCurrentTurn.withValue { XCTAssert($0) }
 
       let index = LatticePoint(x: .two, y: .two, z: .two)
       let C = IndexedCubeFace(index: index, side: .top)
@@ -237,7 +237,7 @@ class TurnBasedTests: XCTestCase {
       await store.send(.destination(.presented(.game(.submitButtonTapped(reaction: .angel))))) {
         $0.destination = .game(updatedGameState)
       }
-      try await didEndTurnWithRequest.withValue {
+      try didEndTurnWithRequest.withValue {
         let game = try XCTUnwrap(store.state.destination?.game)
         expectNoDifference(
           $0,
@@ -492,7 +492,7 @@ class TurnBasedTests: XCTestCase {
 
   @MainActor
   func testRemovingCubes() async throws {
-    let didEndTurnWithRequest = ActorIsolated<TurnBasedMatchClient.EndTurnRequest?>(nil)
+    let didEndTurnWithRequest = LockIsolated<TurnBasedMatchClient.EndTurnRequest?>(nil)
     let match = update(TurnBasedMatch.inProgress) {
       $0.creationDate = self.mainRunLoop.now.date.addingTimeInterval(-60*5)
       $0.participants = [.local, .remote]
@@ -521,7 +521,7 @@ class TurnBasedTests: XCTestCase {
       $0.audioPlayer.play = { _ in }
       $0.gameCenter.localPlayer.localPlayer = { .mock }
       $0.gameCenter.turnBasedMatch.saveCurrentTurn = { _, _ in }
-      $0.gameCenter.turnBasedMatch.endTurn = { await didEndTurnWithRequest.setValue($0) }
+      $0.gameCenter.turnBasedMatch.endTurn = { didEndTurnWithRequest.setValue($0) }
       $0.mainRunLoop = self.mainRunLoop.eraseToAnyScheduler()
     }
 
@@ -637,7 +637,7 @@ class TurnBasedTests: XCTestCase {
       .destination(.presented(.game(.doubleTap(index: .init(x: .zero, y: .zero, z: .two)))))
     )
 
-    try await didEndTurnWithRequest.withValue {
+    try didEndTurnWithRequest.withValue {
       let game = try XCTUnwrap(store.state.destination?.game)
       expectNoDifference(
         $0,
@@ -664,7 +664,7 @@ class TurnBasedTests: XCTestCase {
       $0.creationDate = self.mainRunLoop.now.date.addingTimeInterval(-60*5)
       $0.participants = [localParticipant, .remote]
     }
-    let didRematchWithId = ActorIsolated<TurnBasedMatch.Id?>(nil)
+    let didRematchWithId = LockIsolated<TurnBasedMatch.Id?>(nil)
 
     let newMatch = update(TurnBasedMatch.new) { $0.creationDate = self.mainRunLoop.now.date }
 
@@ -705,7 +705,7 @@ class TurnBasedTests: XCTestCase {
         update(.authenticated) { $0.player = localParticipant.player! }
       }
       $0.gameCenter.turnBasedMatch.rematch = {
-        await didRematchWithId.setValue($0)
+        didRematchWithId.setValue($0)
         return newMatch
       }
       $0.gameCenter.turnBasedMatch.saveCurrentTurn = { _, _ in }
@@ -719,7 +719,7 @@ class TurnBasedTests: XCTestCase {
     ) {
       $0.destination = nil
     }
-    await didRematchWithId.withValue { expectNoDifference($0, match.matchId) }
+    didRematchWithId.withValue { expectNoDifference($0, match.matchId) }
     await self.mainQueue.advance()
 
     await store.receive(\.gameCenter.rematchResponse.success) {
@@ -779,7 +779,7 @@ class TurnBasedTests: XCTestCase {
       $0.message = "Blob played ABC!"
     }
 
-    let notificationBannerRequest = ActorIsolated<GameCenterClient.NotificationBannerRequest?>(nil)
+    let notificationBannerRequest = LockIsolated<GameCenterClient.NotificationBannerRequest?>(nil)
 
     let store = TestStore(
       initialState: AppReducer.State()
@@ -787,7 +787,7 @@ class TurnBasedTests: XCTestCase {
       AppReducer()
     } withDependencies: {
       $0.gameCenter.localPlayer.localPlayer = { .authenticated }
-      $0.gameCenter.showNotificationBanner = { await notificationBannerRequest.setValue($0) }
+      $0.gameCenter.showNotificationBanner = { notificationBannerRequest.setValue($0) }
       $0.mainQueue = self.mainQueue.eraseToAnyScheduler()
       $0.mainRunLoop = self.mainRunLoop.eraseToAnyScheduler()
     }
@@ -799,7 +799,7 @@ class TurnBasedTests: XCTestCase {
     )
 
     await self.mainQueue.advance()
-    await notificationBannerRequest.withValue {
+    notificationBannerRequest.withValue {
       expectNoDifference(
         $0,
         GameCenterClient.NotificationBannerRequest(

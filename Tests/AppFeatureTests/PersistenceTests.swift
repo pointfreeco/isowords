@@ -23,7 +23,7 @@ import XCTest
 class PersistenceTests: XCTestCase {
   @MainActor
   func testUnlimitedSaveAndQuit() async throws {
-    let saves = ActorIsolated<[Data]>([])
+    let saves = LockIsolated<[Data]>([])
 
     let store = TestStore(
       initialState: AppReducer.State(
@@ -37,7 +37,7 @@ class PersistenceTests: XCTestCase {
       $0.dictionary.contains = { word, _ in word == "CAB" }
       $0.dictionary.randomCubes = { _ in .mock }
       $0.feedbackGenerator = .noop
-      $0.fileClient.save = { @Sendable _, data in await saves.withValue { $0.append(data) } }
+      $0.fileClient.save = { @Sendable _, data in saves.withValue { $0.append(data) } }
       $0.mainRunLoop = .immediate
       $0.mainQueue = .immediate
     }
@@ -134,7 +134,7 @@ class PersistenceTests: XCTestCase {
     await store.receive(\.destination.dismiss) {
       $0.destination = nil
     }
-    try await saves.withValue {
+    try saves.withValue {
       expectNoDifference(2, $0.count)
       expectNoDifference(
         try JSONDecoder().decode(SavedGamesState.self, from: $0.last!),
@@ -145,8 +145,8 @@ class PersistenceTests: XCTestCase {
 
   @MainActor
   func testUnlimitedAbandon() async throws {
-    let didArchiveGame = ActorIsolated(false)
-    let saves = ActorIsolated<[Data]>([])
+    let didArchiveGame = LockIsolated(false)
+    let saves = LockIsolated<[Data]>([])
 
     let store = TestStore(
       initialState: AppReducer.State(
@@ -157,9 +157,9 @@ class PersistenceTests: XCTestCase {
       AppReducer()
     } withDependencies: {
       $0.audioPlayer.stop = { _ in }
-      $0.database.saveGame = { _ in await didArchiveGame.setValue(true) }
+      $0.database.saveGame = { _ in didArchiveGame.setValue(true) }
       $0.gameCenter.localPlayer.localPlayer = { .notAuthenticated }
-      $0.fileClient.save = { @Sendable _, data in await saves.withValue { $0.append(data) } }
+      $0.fileClient.save = { @Sendable _, data in saves.withValue { $0.append(data) } }
       $0.mainQueue = .immediate
     }
 
@@ -201,15 +201,15 @@ class PersistenceTests: XCTestCase {
       $0.home.savedGames.unlimited = nil
     }
 
-    await didArchiveGame.withValue { XCTAssert($0) }
-    try await saves.withValue {
+    didArchiveGame.withValue { XCTAssert($0) }
+    try saves.withValue {
       expectNoDifference($0, [try JSONEncoder().encode(SavedGamesState())])
     }
   }
 
   @MainActor
   func testTimedAbandon() async {
-    let didArchiveGame = ActorIsolated(false)
+    let didArchiveGame = LockIsolated(false)
 
     let store = TestStore(
       initialState: AppReducer.State(destination: .game(update(.mock) { $0.gameMode = .timed }))
@@ -217,7 +217,7 @@ class PersistenceTests: XCTestCase {
       AppReducer()
     } withDependencies: {
       $0.audioPlayer.stop = { _ in }
-      $0.database.saveGame = { _ in await didArchiveGame.setValue(true) }
+      $0.database.saveGame = { _ in didArchiveGame.setValue(true) }
       $0.mainQueue = .immediate
     }
 
@@ -253,7 +253,7 @@ class PersistenceTests: XCTestCase {
       )
     }
 
-    await didArchiveGame.withValue { XCTAssert($0) }
+    didArchiveGame.withValue { XCTAssert($0) }
   }
 
   @MainActor
