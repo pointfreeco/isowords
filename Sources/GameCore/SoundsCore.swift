@@ -10,6 +10,8 @@ extension Reducer<Game.State, Game.Action> {
   }
 }
 
+private enum GameSoundsCancelID { case cubeShaking }
+
 @Reducer
 public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
   @Dependency(\.audioPlayer) var audioPlayer
@@ -18,8 +20,6 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
   @Dependency(\.mainQueue) var mainQueue
 
   let base: Base
-
-  enum CancelID { case cubeShaking }
 
   public var body: some Reducer<Game.State, Game.Action> {
     let audioPlayer = self.audioPlayer
@@ -36,7 +36,7 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
     self.core
       .onChange(of: { $0.destination.is(\.some.gameOver) }) { _, _ in
         .run { _ in
-          Task.cancel(id: CancelID.cubeShaking)
+          Task.cancel(id: GameSoundsCancelID.cubeShaking)
           for music in AudioPlayerClient.Sound.allMusic where music != .gameOverMusicLoop {
             await audioPlayer.stop(music)
           }
@@ -70,7 +70,7 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
         guard !selectedWord.isEmpty
         else {
           state.cubeStartedShakingAt = nil
-          return .cancel(id: CancelID.cubeShaking)
+          return .cancel(id: GameSoundsCancelID.cubeShaking)
         }
 
         let previousWord = state.cubes.string(from: previousSelection)
@@ -95,11 +95,11 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
                 await audioPlayer.play(.cubeShake)
               }
             }
-            .cancellable(id: CancelID.cubeShaking)
+            .cancellable(id: GameSoundsCancelID.cubeShaking)
 
         } else {
           state.cubeStartedShakingAt = nil
-          return .cancel(id: CancelID.cubeShaking)
+          return .cancel(id: GameSoundsCancelID.cubeShaking)
         }
       }
       .onChange(of: \.moves.last) { _, state in
