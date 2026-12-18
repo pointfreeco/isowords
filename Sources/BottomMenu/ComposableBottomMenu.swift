@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import SwiftUI
 
+@ObservableState
 public struct BottomMenuState<Action> {
   public var buttons: [Button]
   public var footerButton: Button?
@@ -73,7 +74,7 @@ extension View {
     _ item: Binding<Store<BottomMenuState<MenuAction>, MenuAction>?>
   ) -> some View {
     let store = item.wrappedValue
-    let state = store?.withState { $0 }
+    let state = store?.state
     return self.bottomMenu(
       item: Binding(
         get: {
