@@ -68,6 +68,7 @@ public struct Game {
     public var selectedWord: [IndexedCubeFace]
     public var selectedWordIsValid: Bool
     public var wordSubmitButton: WordSubmitButtonFeature.ButtonState
+    var isSubmittingWord = false
 
     public init(
       activeGames: ActiveGamesState = .init(),

@@ -54,21 +54,22 @@ public struct Demo {
 
   public var body: some ReducerOf<Self> {
     Scope(\.step, action: \.self) {
-      Scope(state: \.onboarding, action: \.onboarding) {
-        Onboarding()
-      }
-      Scope(state: \.game, action: \.game) {
-        Game().transformDependency(\.self) {
-          $0.database = .noop
-          $0.fileClient = .noop
-          $0.gameCenter = .noop
-          $0.remoteNotifications = .noop
-          $0.serverConfig = .noop
-          $0.storeKit = .noop
-          $0.userDefaults = .noop
-          $0.userNotifications = .noop
+      EmptyReducer()
+        .ifCaseLet(\.onboarding, action: \.onboarding) {
+          Onboarding()
         }
-      }
+        .ifCaseLet(\.game, action: \.game) {
+          Game().transformDependency(\.self) {
+            $0.database = .noop
+            $0.fileClient = .noop
+            $0.gameCenter = .noop
+            $0.remoteNotifications = .noop
+            $0.serverConfig = .noop
+            $0.storeKit = .noop
+            $0.userDefaults = .noop
+            $0.userNotifications = .noop
+          }
+        }
     }
     .onChange(of: \.isGameOver) { _, _ in
       .run { send in

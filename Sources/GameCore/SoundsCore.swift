@@ -20,6 +20,15 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
   enum CancelID { case cubeShaking }
 
   public var body: some Reducer<Game.State, Game.Action> {
+    Reduce { state, action in
+      switch action {
+      case .submitButtonTapped, .wordSubmitButton(.delegate(.confirmSubmit)):
+        state.isSubmittingWord = true
+      default:
+        break
+      }
+      return .none
+    }
     self.core
       .onChange(of: { $0.destination.is(\.some.gameOver) }) { _, _ in
         .run { _ in
@@ -41,23 +50,16 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
           return .none
         }
       }
-      .onChange(of: \.selectedWord) { previousSelection, selectedWord in
-        Reduce { state, action in
-          guard
-            // Deselecting a word
-            !previousSelection.isEmpty && selectedWord.isEmpty,
-            // Previous selected word wasn't just played
-            state.playedWords.last?.word != state.cubes.string(from: previousSelection)
-          else { return .none }
+      .onChange(of: \.selectedWord) { previousSelection, state in
+        guard
+          // Deselecting a word
+          !previousSelection.isEmpty && state.selectedWord.isEmpty,
+          // Previous selected word wasn't just played
+          state.playedWords.last?.word != state.cubes.string(from: previousSelection)
+        else { return .none }
 
-          switch action {
-          case .submitButtonTapped, .wordSubmitButton(.delegate(.confirmSubmit)):
-            return .run { _ in await self.audioPlayer.play(.invalidWord) }
-
-          default:
-            return .run { _ in await self.audioPlayer.play(.cubeDeselect) }
-          }
-        }
+        let sound: AudioPlayerClient.Sound = state.isSubmittingWord ? .invalidWord : .cubeDeselect
+        return .run { _ in await self.audioPlayer.play(sound) }
       }
       .onChange(of: \.selectedWord) { previousSelection, state in
         let selectedWord = state.selectedWord
@@ -120,6 +122,10 @@ public struct _GameSounds<Base: Reducer<Game.State, Game.Action>> {
         puzzle: \.cubes,
         selectedWord: \.selectedWord
       )
+    Reduce { state, _ in
+      state.isSubmittingWord = false
+      return .none
+    }
   }
 
   @ReducerBuilder<Game.State, Game.Action>

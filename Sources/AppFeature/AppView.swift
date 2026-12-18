@@ -74,14 +74,18 @@ public struct AppReducer {
         }
         return .none
       }
-      .onChange(of: \.home.savedGames) { _, savedGames in
-        Reduce { _, action in
-          if case .savedGamesLoaded(.success) = action { return .none }
-          return .run { _ in
-            try await self.fileClient.save(games: savedGames)
-          }
+      .onChange(of: \.home.savedGames) { _, state in
+        .run { [savedGames = state.home.savedGames] _ in
+          try await self.fileClient.save(games: savedGames)
         }
       }
+
+    Reduce { state, action in
+      guard case let .savedGamesLoaded(.success(savedGames)) = action
+      else { return .none }
+      state.home.savedGames = savedGames
+      return .none
+    }
 
     GameCenterLogic()
     StoreKitLogic()
@@ -279,11 +283,7 @@ public struct AppReducer {
       case .paymentTransaction:
         return .none
 
-      case .savedGamesLoaded(.failure):
-        return .none
-
-      case let .savedGamesLoaded(.success(savedGames)):
-        state.home.savedGames = savedGames
+      case .savedGamesLoaded:
         return .none
 
       case .verifyReceiptResponse:
