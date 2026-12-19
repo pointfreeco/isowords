@@ -221,6 +221,9 @@ public struct Game: Sendable {
 
   @ReducerBuilder<State, Action>
   var core: some Reducer<State, Action> {
+    Scope(\.activeGames, action: \.activeGames) {
+      EmptyReducer()
+    }
     Scope(\.wordSubmitButtonFeature, action: \.wordSubmitButton) {
       WordSubmitButtonFeature()
     }

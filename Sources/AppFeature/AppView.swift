@@ -175,7 +175,7 @@ public struct AppReducer: Sendable {
         guard let inProgressGame = state.home.savedGames.dailyChallengeUnlimited
         else { return .none }
 
-        state.destination = .game(Game.State(inProgressGame: inProgressGame))
+        state.resumeGame(inProgressGame)
         return .none
 
       case .destination(.presented(.game(.activeGames(.soloTapped)))),
@@ -183,7 +183,7 @@ public struct AppReducer: Sendable {
         guard let inProgressGame = state.home.savedGames.unlimited
         else { return .none }
 
-        state.destination = .game(Game.State(inProgressGame: inProgressGame))
+        state.resumeGame(inProgressGame)
         return .none
 
       case let .destination(.presented(.game(.activeGames(.turnBasedGameTapped(matchId))))),
@@ -305,6 +305,17 @@ public struct AppReducer: Sendable {
 
 extension AppReducer.Destination.State: Equatable, Sendable {}
 extension AppReducer.Destination.State.DebugSnapshot: Sendable {}
+
+extension AppReducer.State {
+  fileprivate mutating func resumeGame(_ inProgressGame: InProgressGame) {
+    var game = Game.State(inProgressGame: inProgressGame)
+    if let currentGame = self.destination?.game {
+      game.activeGames = currentGame.activeGames
+      game.isGameLoaded = currentGame.isGameLoaded
+    }
+    self.destination = .game(game)
+  }
+}
 
 public struct AppView: View {
   let store: StoreOf<AppReducer>

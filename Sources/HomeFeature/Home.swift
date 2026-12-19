@@ -133,6 +133,9 @@ public struct Home: Sendable {
   public init() {}
 
   public var body: some ReducerOf<Self> {
+    Scope(\.activeGames, action: \.activeGames) {
+      EmptyReducer()
+    }
     Reduce(self.core)
       .ifLet(\.$destination, action: \.destination) {
         Destination.body
