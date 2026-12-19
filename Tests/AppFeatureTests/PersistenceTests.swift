@@ -134,11 +134,12 @@ class PersistenceTests: XCTestCase {
     await store.receive(\.destination.dismiss) {
       $0.destination = nil
     }
+    let savedGames = store.state.home.savedGames
     try saves.withValue {
       expectNoDifference(2, $0.count)
       expectNoDifference(
         try JSONDecoder().decode(SavedGamesState.self, from: $0.last!),
-        store.state.home.savedGames
+        savedGames
       )
     }
   }

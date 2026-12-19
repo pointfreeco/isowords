@@ -19,6 +19,7 @@ class DailyChallengeResultsViewTests: XCTestCase {
 //    isRecording = true
   }
 
+  @MainActor
   func testDefault() {
     assertSnapshot(
       of: DailyChallengeResultsView(
@@ -50,6 +51,7 @@ class DailyChallengeResultsViewTests: XCTestCase {
     )
   }
 
+  @MainActor
   func testTimeScopeOpenedLoading() {
     assertSnapshot(
       of: DailyChallengeResultsView(
@@ -82,6 +84,7 @@ class DailyChallengeResultsViewTests: XCTestCase {
     )
   }
 
+  @MainActor
   func testTimeScopeOpened() {
     let historyResults = (1...30).map { idx in
       DailyChallengeHistoryResponse.Result(

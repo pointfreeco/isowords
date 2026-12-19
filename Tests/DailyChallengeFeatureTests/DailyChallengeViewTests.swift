@@ -23,6 +23,7 @@ class DailyChallengeViewTests: XCTestCase {
 //    isRecording = true
   }
 
+  @MainActor
   func testDefault() {
     assertSnapshot(
       of: DailyChallengeView(
@@ -34,6 +35,7 @@ class DailyChallengeViewTests: XCTestCase {
     )
   }
 
+  @MainActor
   func testTimedGamePlayed_UnlimitedGameResumable() {
     assertSnapshot(
       of: DailyChallengeView(

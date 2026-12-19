@@ -17,6 +17,7 @@ class UpgradeInterstitialViewTests: XCTestCase {
 //    isRecording = true
   }
 
+  @MainActor
   func testBeginning() {
     assertSnapshot(
       of: UpgradeInterstitialView(
@@ -39,6 +40,7 @@ class UpgradeInterstitialViewTests: XCTestCase {
     )
   }
 
+  @MainActor
   func testCountdownComplete() {
     assertSnapshot(
       of: UpgradeInterstitialView(

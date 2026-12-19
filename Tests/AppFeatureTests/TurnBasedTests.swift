@@ -239,8 +239,9 @@ class TurnBasedTests: XCTestCase {
       await store.send(.destination(.presented(.game(.submitButtonTapped(reaction: .angel))))) {
         $0.destination = .game(updatedGameState)
       }
+      let destination = store.state.destination
       try didEndTurnWithRequest.withValue {
-        let game = try XCTUnwrap(store.state.destination?.game)
+        let game = try XCTUnwrap(destination?.game)
         expectNoDifference(
           $0,
           .init(
@@ -641,8 +642,9 @@ class TurnBasedTests: XCTestCase {
       .destination(.presented(.game(.doubleTap(index: .init(x: .zero, y: .zero, z: .two)))))
     )
 
+    let destination = store.state.destination
     try didEndTurnWithRequest.withValue {
-      let game = try XCTUnwrap(store.state.destination?.game)
+      let game = try XCTUnwrap(destination?.game)
       expectNoDifference(
         $0,
         .init(

@@ -9,6 +9,7 @@ import SharedModels
 import Styleguide
 import SwiftUI
 
+@MainActor
 var gameplayAppStoreView: AnyView {
   // FIXME: Shouldn't have to recreate this logic...
   let word = "EXCHANGES"

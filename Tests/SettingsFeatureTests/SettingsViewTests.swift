@@ -18,6 +18,7 @@ class SettingsViewTests: XCTestCase {
 //    isRecording = true
   }
 
+  @MainActor
   func testBasics() {
     assertSnapshot(
       of: SettingsView(
@@ -53,6 +54,7 @@ class SettingsViewTests: XCTestCase {
     )
   }
 
+  @MainActor
   func testNotifications() {
     assertSnapshot(
       of: NotificationsSettingsView(
@@ -77,6 +79,7 @@ class SettingsViewTests: XCTestCase {
     )
   }
 
+  @MainActor
   func testSound() {
     assertSnapshot(
       of: SoundsSettingsView(
@@ -103,6 +106,7 @@ class SettingsViewTests: XCTestCase {
     )
   }
 
+  @MainActor
   func testAppearance() {
     assertSnapshot(
       of: AppearanceSettingsView(
@@ -115,6 +119,7 @@ class SettingsViewTests: XCTestCase {
     )
   }
 
+  @MainActor
   func testAccessibility() {
     assertSnapshot(
       of: AccessibilitySettingsView(
@@ -127,6 +132,7 @@ class SettingsViewTests: XCTestCase {
     )
   }
 
+  @MainActor
   func testPurchases() {
     assertSnapshot(
       of: PurchasesSettingsView(

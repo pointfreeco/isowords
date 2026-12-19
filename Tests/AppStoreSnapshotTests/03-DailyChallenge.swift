@@ -5,6 +5,7 @@ import Overture
 import SharedModels
 import SwiftUI
 
+@MainActor
 var dailyChallengeAppStoreView: AnyView {
   let view = DailyChallengeResultsView(
     store: Store(

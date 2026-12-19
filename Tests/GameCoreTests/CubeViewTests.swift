@@ -18,6 +18,7 @@ class CubeViewTests: XCTestCase {
 //    isRecording = true
   }
 
+  @MainActor
   func testLetterSurfaceShaderBorderBuffer() throws {
     let json = """
       [

@@ -21,6 +21,7 @@ class HomeFeatureTests: XCTestCase {
 //    isRecording = true
   }
 
+  @MainActor
   func testBasics() {
     assertSnapshot(
       of: HomeView(
@@ -60,6 +61,7 @@ class HomeFeatureTests: XCTestCase {
     )
   }
 
+  @MainActor
   func testActiveGames_DailyChallenge_Solo() {
     assertSnapshot(
       of: HomeView(
@@ -81,6 +83,7 @@ class HomeFeatureTests: XCTestCase {
     )
   }
 
+  @MainActor
   func testActiveGames_Multiplayer() {
     assertSnapshot(
       of: HomeView(
@@ -128,6 +131,7 @@ class HomeFeatureTests: XCTestCase {
     )
   }
 
+  @MainActor
   func testActiveGames_StaleGame() {
     assertSnapshot(
       of: HomeView(

@@ -4,6 +4,7 @@ import Overture
 import SharedModels
 import SwiftUI
 
+@MainActor
 var leaderboardAppStoreView: AnyView {
   let view = LeaderboardView(
     store: Store(

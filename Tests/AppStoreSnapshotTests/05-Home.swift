@@ -9,6 +9,7 @@ import SharedModels
 import SwiftUI
 import SwiftUIHelpers
 
+@MainActor
 var homeAppStoreView: AnyView {
   let runLoop = RunLoop.test.eraseToAnyScheduler()
   let view = HomeView(
