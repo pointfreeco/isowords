@@ -193,7 +193,7 @@ extension BottomMenuState.Button {
       var body: some View {
         Button("Present") { withAnimation { _ = store.send(.showMenuButtonTapped) } }
           .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .bottomMenu($store.scope(\.bottomMenu, action: \.bottomMenu))
+          .bottomMenu($store.scope(\.$bottomMenu, action: \.bottomMenu))
       }
     }
 

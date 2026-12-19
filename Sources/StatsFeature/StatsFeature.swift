@@ -215,7 +215,7 @@ public struct StatsView: View {
     }
     .task { await store.send(.task).finish() }
     .navigationDestination(
-      item: $store.scope(\.destination?.vocab, action: \.destination.vocab)
+      item: $store.scope(\.$destination, action: \.destination).vocab
     ) { store in
       VocabView(store: store)
     }

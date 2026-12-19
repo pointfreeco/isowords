@@ -376,17 +376,14 @@ public struct DailyChallengeView: View {
       )
       .edgesIgnoringSafeArea(.bottom)
     }
-    .alert($store.scope(\.destination?.alert, action: \.destination.alert))
+    .alert($store.scope(\.$destination, action: \.destination).alert)
     .navigationDestination(
-      item: $store.scope(\.destination?.results, action: \.destination.results)
+      item: $store.scope(\.$destination, action: \.destination).results
     ) { store in
       DailyChallengeResultsView(store: store)
     }
     .notificationsAlert(
-      $store.scope(
-        \.destination?.notificationsAuthAlert,
-        action: \.destination.notificationsAuthAlert
-      )
+      $store.scope(\.$destination, action: \.destination).notificationsAuthAlert
     )
   }
 }

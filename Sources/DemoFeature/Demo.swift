@@ -11,24 +11,23 @@ import TcaHelpers
 
 @Reducer
 public struct Demo: Sendable {
+  @Reducer
+  public enum Step {
+    case game(Game)
+    case onboarding(Onboarding)
+  }
+
   @ObservableState
   public struct State: Equatable, Sendable {
     var appStoreOverlayIsPresented: Bool
-    var step: Step
+    var step: Step.State
 
     public init(
       appStoreOverlayIsPresented: Bool = false,
-      step: Step = .onboarding(.init(presentationStyle: .demo))
+      step: Step.State = .onboarding(.init(presentationStyle: .demo))
     ) {
       self.appStoreOverlayIsPresented = appStoreOverlayIsPresented
       self.step = step
-    }
-
-    @CasePathable
-    @dynamicMemberLookup
-    public enum Step: Equatable, Sendable {
-      case game(Game.State)
-      case onboarding(Onboarding.State)
     }
 
     var isGameOver: Bool {
@@ -39,10 +38,9 @@ public struct Demo: Sendable {
   public enum Action {
     case appStoreOverlay(isPresented: Bool)
     case fullVersionButtonTapped
-    case game(Game.Action)
     case gameOverDelay
     case onAppear
-    case onboarding(Onboarding.Action)
+    case step(Step.Action)
   }
 
   @Dependency(\.audioPlayer.load) var loadSounds
@@ -54,7 +52,7 @@ public struct Demo: Sendable {
   public init() {}
 
   public var body: some ReducerOf<Self> {
-    Scope(\.step, action: \.self) {
+    Scope(\.step, action: \.step) {
       EmptyReducer()
         .ifCaseLet(\.onboarding, action: \.onboarding) {
           Onboarding()
@@ -90,11 +88,8 @@ public struct Demo: Sendable {
           _ = await self.openURL(ServerConfig().appStoreUrl, [:])
         }
 
-      case .game(.destination(.presented(.gameOver(.submitGameResponse(.success))))):
+      case .step(.game(.destination(.presented(.gameOver(.submitGameResponse(.success)))))):
         state.appStoreOverlayIsPresented = true
-        return .none
-
-      case .game:
         return .none
 
       case .gameOverDelay:
@@ -106,7 +101,7 @@ public struct Demo: Sendable {
           await self.loadSounds(AudioPlayerClient.Sound.allCases)
         }
 
-      case .onboarding(.delegate(.getStarted)):
+      case .step(.onboarding(.delegate(.getStarted))):
         state.step = .game(
           .init(
             cubes: self.randomCubes(.en),
@@ -119,12 +114,14 @@ public struct Demo: Sendable {
         )
         return .none
 
-      case .onboarding:
+      case .step:
         return .none
       }
     }
   }
 }
+
+extension Demo.Step.State: Equatable, Sendable {}
 
 public struct DemoView: View {
   @Bindable var store: StoreOf<Demo>
@@ -135,26 +132,22 @@ public struct DemoView: View {
 
   public var body: some View {
     Group {
-      switch store.step {
-      case .onboarding:
-        if let store = store.scope(\.step.onboarding, action: \.onboarding) {
-          OnboardingView(store: store)
-            .onAppear { self.store.send(.onAppear) }
-        }
+      switch store.scope(\.step, action: \.step).case {
+      case let .onboarding(store):
+        OnboardingView(store: store)
+          .onAppear { self.store.send(.onAppear) }
 
-      case .game:
-        if let store = store.scope(\.step.game, action: \.game) {
-          GameWrapper(
-            content: GameView(
-              content: CubeView(store: store, state: \.cubeScene, action: \.cubeScene),
-              store: store
-            ),
-            isGameOver: self.store.isGameOver,
-            bannerAction: {
-              self.store.send(.fullVersionButtonTapped)
-            }
-          )
-        }
+      case let .game(store):
+        GameWrapper(
+          content: GameView(
+            content: CubeView(store: store, state: \.cubeScene, action: \.cubeScene),
+            store: store
+          ),
+          isGameOver: self.store.isGameOver,
+          bannerAction: {
+            self.store.send(.fullVersionButtonTapped)
+          }
+        )
       }
     }
     .appStoreOverlay(

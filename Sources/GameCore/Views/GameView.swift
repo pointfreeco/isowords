@@ -104,9 +104,8 @@ public struct GameView<Content>: View where Content: View {
         .offset(y: store.isTrayVisible ? self.trayHeight : 0)
         .zIndex(0)
 
-        if let store = store.scope(
-          \.destination?.gameOver, action: \.destination.gameOver.presented
-        ) {
+        switch store.scope(\.destination, action: \.destination.presented)?.case {
+        case let .gameOver(store):
           GameOverView(store: store)
             .background(Color.adaptiveWhite.ignoresSafeArea())
             .transition(
@@ -116,13 +115,12 @@ public struct GameView<Content>: View where Content: View {
               )
             )
             .zIndex(1)
-        } else if let store = store.scope(
-          \.destination?.upgradeInterstitial,
-          action: \.destination.upgradeInterstitial.presented
-        ) {
+        case let .upgradeInterstitial(store):
           UpgradeInterstitialView(store: store)
             .transition(.opacity)
             .zIndex(2)
+        default:
+          EmptyView()
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -138,10 +136,10 @@ public struct GameView<Content>: View where Content: View {
         Color(self.colorScheme == .dark ? .hex(0x111111) : .white)
           .ignoresSafeArea()
       )
-      .bottomMenu($store.scope(\.destination?.bottomMenu, action: \.destination.bottomMenu))
-      .alert($store.scope(\.destination?.alert, action: \.destination.alert))
+      .bottomMenu($store.scope(\.$destination, action: \.destination).bottomMenu)
+      .alert($store.scope(\.$destination, action: \.destination).alert)
       .sheet(
-        item: $store.scope(\.destination?.settings, action: \.destination.settings)
+        item: $store.scope(\.$destination, action: \.destination).settings
       ) { store in
         NavigationStack {
           SettingsView(store: store, navPresentationStyle: .modal)

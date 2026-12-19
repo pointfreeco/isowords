@@ -190,7 +190,7 @@ struct PastGameRow: View {
 
       self.rematchButton(matchId: store.matchId)
     }
-    .alert($store.scope(\.alert, action: \.alert))
+    .alert($store.scope(\.$alert, action: \.alert))
   }
 
   func rematchButton(matchId: TurnBasedMatch.Id) -> some View {

@@ -228,7 +228,7 @@ public struct LeaderboardView: View {
       title: Text("Leaderboards")
     )
     .sheet(
-      item: $store.scope(\.destination?.cubePreview, action: \.destination.cubePreview)
+      item: $store.scope(\.$destination, action: \.destination).cubePreview
     ) { store in
       CubePreviewView(store: store)
     }

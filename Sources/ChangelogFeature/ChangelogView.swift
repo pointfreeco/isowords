@@ -28,14 +28,6 @@ public struct ChangelogReducer: Sendable {
       self.isRequestInFlight = isRequestInFlight
       self.isUpdateButtonVisible = isUpdateButtonVisible
     }
-
-    public var whatsNew: IdentifiedArrayOf<Change.State> {
-      self.changelog.filter { $0.change.build >= self.currentBuild }
-    }
-
-    public var pastUpdates: IdentifiedArrayOf<Change.State> {
-      self.changelog.filter { $0.change.build < self.currentBuild }
-    }
   }
 
   public enum Action {
@@ -137,14 +129,20 @@ public struct ChangelogView: View {
         Text("What's new?")
           .font(.largeTitle)
 
-        ForEach(store.scope(\.whatsNew, action: \.changelog)) { store in
+        ForEach(
+          store.scope(\.changelog, action: \.changelog)
+            .filter { $0.change.build >= store.currentBuild }
+        ) { store in
           ChangeView(currentBuild: self.store.currentBuild, store: store)
         }
 
         Text("Past updates")
           .font(.largeTitle)
 
-        ForEach(store.scope(\.pastUpdates, action: \.changelog)) { store in
+        ForEach(
+          store.scope(\.changelog, action: \.changelog)
+            .filter { $0.change.build < store.currentBuild }
+        ) { store in
           ChangeView(currentBuild: self.store.currentBuild, store: store)
         }
       }

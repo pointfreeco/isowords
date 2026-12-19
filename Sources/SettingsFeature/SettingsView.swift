@@ -166,7 +166,7 @@ public struct SettingsView: View {
       onDismiss: { store.send(.onDismiss) }
     )
     .task { await store.send(.task).finish() }
-    .alert($store.scope(\.alert, action: \.alert))
+    .alert($store.scope(\.$alert, action: \.alert))
     .sheet(isPresented: $isSharePresented) {
       ActivityView(activityItems: [URL(string: "https://www.isowords.xyz")!])
         .ignoresSafeArea()

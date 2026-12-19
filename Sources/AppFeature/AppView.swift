@@ -315,30 +315,24 @@ public struct AppView: View {
 
   public var body: some View {
     Group {
-      switch store.destination {
+      switch store.scope(\.destination, action: \.destination.presented)?.case {
       case .none:
         NavigationStack {
           HomeView(store: store.scope(\.home, action: \.home))
         }
         .zIndex(0)
 
-      case .some(.game):
-        if let store = store.scope(\.destination?.game, action: \.destination.game) {
-          GameView(
-            content: CubeView(store: store, state: \.cubeScene, action: \.cubeScene),
-            store: store
-          )
-          .transition(.game)
-          .zIndex(1)
-        }
+      case let .game(store):
+        GameView(
+          content: CubeView(store: store, state: \.cubeScene, action: \.cubeScene),
+          store: store
+        )
+        .transition(.game)
+        .zIndex(1)
 
-      case .some(.onboarding):
-        if let store = store.scope(
-          \.destination?.onboarding, action: \.destination.onboarding
-        ) {
-          OnboardingView(store: store)
-            .zIndex(2)
-        }
+      case let .onboarding(store):
+        OnboardingView(store: store)
+          .zIndex(2)
       }
     }
     .modifier(DeviceStateModifier())

@@ -264,7 +264,7 @@ struct OnboardingStepView: View {
       }
     }
     .task { await store.send(.task).finish() }
-    .alert($store.scope(\.alert, action: \.alert))
+    .alert($store.scope(\.$alert, action: \.alert))
   }
 }
 

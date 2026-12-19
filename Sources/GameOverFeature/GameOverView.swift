@@ -458,10 +458,9 @@ public struct GameOverView: View {
         .padding(.vertical, .grid(12))
       }
 
-      if let store = store.scope(
-        \.destination?.upgradeInterstitial,
-        action: \.destination.upgradeInterstitial.presented
-      ) {
+      if case let .upgradeInterstitial(store) = store.scope(
+        \.destination, action: \.destination.presented
+      )?.case {
         UpgradeInterstitialView(store: store)
           .transition(.opacity)
       }
@@ -473,10 +472,7 @@ public struct GameOverView: View {
     )
     .task { await store.send(.task).finish() }
     .notificationsAlert(
-      $store.scope(
-        \.destination?.notificationsAuthAlert,
-        action: \.destination.notificationsAuthAlert
-      )
+      $store.scope(\.$destination, action: \.destination).notificationsAuthAlert
     )
     .sheet(isPresented: self.$isSharePresented) {
       ActivityView(activityItems: [URL(string: "https://www.isowords.xyz")!])

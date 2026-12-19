@@ -490,12 +490,12 @@ public struct HomeView: View {
     }
     .navigationBarHidden(true)
     .navigationDestination(
-      item: $store.scope(\.destination?.settings, action: \.destination.settings)
+      item: $store.scope(\.$destination, action: \.destination).settings
     ) { store in
       SettingsView(store: store, navPresentationStyle: .navigation)
     }
     .sheet(
-      item: $store.scope(\.destination?.changelog, action: \.destination.changelog)
+      item: $store.scope(\.$destination, action: \.destination).changelog
     ) { store in
       ChangelogView(store: store)
     }
