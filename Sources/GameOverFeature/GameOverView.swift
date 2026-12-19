@@ -387,6 +387,7 @@ public struct GameOver: Sendable {
 }
 
 extension GameOver.Destination.State: Equatable, Sendable {}
+extension GameOver.Destination.State.DebugSnapshot: Sendable {}
 
 public struct GameOverView: View {
   @Environment(\.adaptiveSize) var adaptiveSize

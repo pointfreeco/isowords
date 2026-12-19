@@ -106,6 +106,7 @@ public struct Stats: Sendable {
 }
 
 extension Stats.Destination.State: Equatable, Sendable {}
+extension Stats.Destination.State.DebugSnapshot: Sendable {}
 
 public struct StatsView: View {
   @Bindable var store: StoreOf<Stats>

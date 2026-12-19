@@ -29,19 +29,19 @@ var package = Package(
     .package(url: "https://github.com/apple/swift-crypto", from: "1.1.6"),
     .package(
       url: "https://github.com/pointfreeco/swift-case-paths",
-      from: "1.11.1",
+      branch: "protocol-case-paths",
       traits: ["ThrowingModify"]
     ),
     .package(
-      path: "../swift-composable-architecture",
-      traits: ["ComposableArchitecture2Deprecations", "ReliableConcurrency"]
+      path: "../TCA26",
+      traits: ["ComposableArchitecture1"]
     ),
     .package(url: "https://github.com/pointfreeco/swift-custom-dump", from: "1.7.3"),
     .package(url: "https://github.com/pointfreeco/swift-dependencies", from: "1.17.2"),
     .package(url: "https://github.com/pointfreeco/swift-gen", from: "0.3.0"),
-    .package(url: "https://github.com/pointfreeco/swift-parsing", from: "0.16.0"),
+    .package(url: "https://github.com/pointfreeco/swift-parsing", branch: "unlabeled-values"),
     .package(url: "https://github.com/pointfreeco/swift-tagged", from: "0.6.0"),
-    .package(url: "https://github.com/pointfreeco/swift-url-routing", from: "0.8.0"),
+    .package(url: "https://github.com/pointfreeco/swift-url-routing", branch: "unlabeled-values"),
     .package(url: "https://github.com/pointfreeco/swift-overture", from: "0.5.0"),
     .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.7"),
     .package(url: "https://github.com/pointfreeco/swift-issue-reporting", from: "2.1.0"),
@@ -252,7 +252,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "SharedModels",
         "Styleguide",
         "TcaHelpers",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .target(
@@ -325,7 +325,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "UserDefaultsClient",
         "UserSettingsClient",
         "VocabFeature",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "Gen", package: "swift-gen"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
         .product(name: "Tagged", package: "swift-tagged"),
@@ -355,7 +355,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
     .target(
       name: "AudioPlayerClient",
       dependencies: [
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
       ]
     ),
@@ -363,7 +363,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
       name: "Bloom",
       dependencies: [
         "Styleguide",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "Gen", package: "swift-gen"),
       ]
     ),
@@ -371,7 +371,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
       name: "BottomMenu",
       dependencies: [
         "Styleguide",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .target(
@@ -386,7 +386,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "TcaHelpers",
         "UIApplicationClient",
         "UserDefaultsClient",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "Overture", package: "swift-overture"),
       ]
     ),
@@ -422,7 +422,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
       name: "ComposableGameCenter",
       dependencies: [
         "FirstPartyMocks",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "Overture", package: "swift-overture"),
         .product(name: "Tagged", package: "swift-tagged"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
@@ -431,14 +431,14 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
     .target(
       name: "ComposableStoreKit",
       dependencies: [
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
       ]
     ),
     .target(
       name: "ComposableUserNotifications",
       dependencies: [
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
       ]
     ),
@@ -448,7 +448,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "ClientModels",
         "SharedModels",
         "Styleguide",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "Gen", package: "swift-gen"),
       ],
       resources: [.process("Resources/")]
@@ -466,7 +466,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "SharedModels",
         "Styleguide",
         "UserSettingsClient",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .testTarget(
@@ -491,7 +491,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "RemoteNotificationsClient",
         "SharedModels",
         "Styleguide",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "Overture", package: "swift-overture"),
       ]
     ),
@@ -519,7 +519,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "ApiClient",
         "FileClient",
         "SharedModels",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .target(
@@ -537,7 +537,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "OnboardingFeature",
         "SharedModels",
         "UserDefaultsClient",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .target(
@@ -567,7 +567,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
       name: "FeedbackGeneratorClient",
       dependencies: [
         "XCTestDebugSupport",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
       ]
     ),
@@ -576,7 +576,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
       dependencies: [
         "ClientModels",
         "XCTestDebugSupport",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
       ]
     ),
@@ -612,7 +612,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "UpgradeInterstitialFeature",
         "UserDefaultsClient",
         "UserSettingsClient",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ],
       resources: [.process("Resources/")]
     ),
@@ -645,7 +645,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "TcaHelpers",
         "UpgradeInterstitialFeature",
         "UserDefaultsClient",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .testTarget(
@@ -679,7 +679,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
       dependencies: [
         "FeedbackGeneratorClient",
         "TcaHelpers",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .target(
@@ -711,7 +711,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "UIApplicationClient",
         "UpgradeInterstitialFeature",
         "UserDefaultsClient",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "Overture", package: "swift-overture"),
         .product(name: "Tagged", package: "swift-tagged"),
       ]
@@ -744,7 +744,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "Styleguide",
         "SwiftUIHelpers",
         "UserSettingsClient",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "Overture", package: "swift-overture"),
       ]
     ),
@@ -762,14 +762,14 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "SharedModels",
         "Sqlite",
         "XCTestDebugSupport",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "Overture", package: "swift-overture"),
       ]
     ),
     .target(
       name: "LowPowerModeClient",
       dependencies: [
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture")
+        .product(name: "ComposableArchitecture", package: "TCA26")
       ]
     ),
     .target(
@@ -779,7 +779,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "ComposableGameCenter",
         "Styleguide",
         "TcaHelpers",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .testTarget(
@@ -794,7 +794,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
       dependencies: [
         "ComposableUserNotifications",
         "RemoteNotificationsClient",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .target(
@@ -804,7 +804,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "NotificationHelpers",
         "RemoteNotificationsClient",
         "Styleguide",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .target(
@@ -818,7 +818,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "PuzzleGen",
         "SharedModels",
         "UserSettingsClient",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .testTarget(
@@ -833,13 +833,13 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "AudioPlayerClient",
         "SharedModels",
         "TcaHelpers",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .target(
       name: "RemoteNotificationsClient",
       dependencies: [
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
       ]
     ),
@@ -847,7 +847,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
       name: "ServerConfigClient",
       dependencies: [
         "ServerConfig",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
       ]
     ),
@@ -872,7 +872,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "UIApplicationClient",
         "UserDefaultsClient",
         "UserSettingsClient",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
       ],
       resources: [.process("Resources/")]
@@ -896,7 +896,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "FileClient",
         "SharedModels",
         "Styleguide",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .target(
@@ -906,7 +906,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "LocalDatabaseClient",
         "Styleguide",
         "VocabFeature",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .target(
@@ -931,7 +931,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
     .target(
       name: "TcaHelpers",
       dependencies: [
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture")
+        .product(name: "ComposableArchitecture", package: "TCA26")
       ]
     ),
     .target(
@@ -948,7 +948,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "SharedModels",
         "TcaHelpers",
         "UserDefaultsClient",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .target(
@@ -961,7 +961,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
     .target(
       name: "UIApplicationClient",
       dependencies: [
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture")
+        .product(name: "ComposableArchitecture", package: "TCA26")
       ]
     ),
     .target(
@@ -971,7 +971,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "ServerConfigClient",
         "Styleguide",
         "SwiftUIHelpers",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
     .testTarget(
@@ -987,7 +987,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
     .target(
       name: "UserDefaultsClient",
       dependencies: [
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
       ]
     ),
@@ -1000,7 +1000,7 @@ if ProcessInfo.processInfo.environment["TEST_SERVER"] == nil {
         "LocalDatabaseClient",
         "LowPowerModeClient",
         "SharedModels",
-        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+        .product(name: "ComposableArchitecture", package: "TCA26"),
       ]
     ),
   ])

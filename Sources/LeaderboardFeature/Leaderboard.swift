@@ -143,6 +143,7 @@ public struct Leaderboard: Sendable {
 }
 
 extension Leaderboard.Destination.State: Equatable, Sendable {}
+extension Leaderboard.Destination.State.DebugSnapshot: Sendable {}
 
 public struct LeaderboardView: View {
   @Environment(\.colorScheme) var colorScheme

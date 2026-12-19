@@ -1,4 +1,3 @@
-import CasePaths
 import Dependencies
 import Foundation
 import SharedModels
@@ -44,27 +43,12 @@ extension ApiClient {
   }
 
   public mutating func override<Value>(
-    routeCase matchingRoute: CaseKeyPath<ServerRoute.Api.Route, Value> & Sendable,
+    routeCase extract: @escaping @Sendable (ServerRoute.Api.Route) -> Value?,
     withResponse response: @escaping @Sendable (Value) async throws -> (Data, URLResponse)
   ) {
     let fulfill = expectation(description: "route")
     self.apiRequest = { @Sendable [self] route in
-      if let value = route[case: matchingRoute] {
-        fulfill()
-        return try await response(value)
-      } else {
-        return try await self.apiRequest(route)
-      }
-    }
-  }
-
-  public mutating func override<Value>(
-    routeCase matchingRoute: AnyCasePath<ServerRoute.Api.Route, Value>,
-    withResponse response: @escaping @Sendable (Value) async throws -> (Data, URLResponse)
-  ) {
-    let fulfill = expectation(description: "route")
-    self.apiRequest = { @Sendable [self] route in
-      if let value = matchingRoute.extract(from: route) {
+      if let value = extract(route) {
         fulfill()
         return try await response(value)
       } else {

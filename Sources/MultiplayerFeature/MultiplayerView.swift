@@ -62,6 +62,7 @@ public struct Multiplayer: Sendable {
 }
 
 extension Multiplayer.Destination.State: Equatable, Sendable {}
+extension Multiplayer.Destination.State.DebugSnapshot: Sendable {}
 
 public struct MultiplayerView: View {
   @Environment(\.adaptiveSize) var adaptiveSize

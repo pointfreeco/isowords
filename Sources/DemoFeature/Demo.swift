@@ -140,7 +140,11 @@ public struct DemoView: View {
       case let .game(store):
         GameWrapper(
           content: GameView(
-            content: CubeView(store: store, state: \.cubeScene, action: \.cubeScene),
+            content: CubeView(
+              store: store,
+              state: \.cubeScene,
+              action: CubeSceneView.ViewAction.to(gameAction:)
+            ),
             store: store
           ),
           isGameOver: self.store.isGameOver,

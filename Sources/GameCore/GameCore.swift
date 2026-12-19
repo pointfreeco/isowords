@@ -554,6 +554,7 @@ public struct Game: Sendable {
 }
 
 extension Game.Destination.State: Equatable, Sendable {}
+extension Game.Destination.State.DebugSnapshot: Sendable {}
 
 extension TurnBasedMatchData {
   public init(

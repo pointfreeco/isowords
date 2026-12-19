@@ -16,7 +16,7 @@ public struct CubeView: View {
   public init<State: ObservableState, Action>(
     store: Store<State, Action>,
     state: KeyPath<State, CubeSceneView.ViewState>,
-    action: CaseKeyPath<Action, CubeSceneView.ViewAction>
+    action: @escaping (CubeSceneView.ViewAction) -> Action
   ) {
     self.init(
       state: { store.state[keyPath: state] },

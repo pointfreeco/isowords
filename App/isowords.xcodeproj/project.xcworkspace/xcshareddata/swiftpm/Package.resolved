@@ -1,5 +1,5 @@
 {
-  "originHash" : "6931ec574ad5743583030d904ed82965aeafcd31885a674da708baefd19a59d8",
+  "originHash" : "d1289e4ebff1c08f986a96012500c0ef9ae08a2386ec290b5f3fe6dea06fd410",
   "pins" : [
     {
       "identity" : "async-kit",
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-case-paths",
       "state" : {
-        "revision" : "62b28ae0c444549f8a9ea398fbe3d809937737e8",
-        "version" : "1.11.1"
+        "branch" : "protocol-case-paths",
+        "revision" : "b095a9786793f6ceb2b42b4a7b681b4d48b28507"
       }
     },
     {
@@ -134,6 +134,15 @@
       "state" : {
         "revision" : "4fb9e7cbb4b8f5a7354005db39447f570d6b3e19",
         "version" : "1.7.3"
+      }
+    },
+    {
+      "identity" : "swift-debug-snapshots",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/pointfreeco/swift-debug-snapshots",
+      "state" : {
+        "revision" : "a55c8408bec0b8bdeab281fcecc7b9bc5a4ae46c",
+        "version" : "0.5.4"
       }
     },
     {
@@ -222,8 +231,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-navigation",
       "state" : {
-        "revision" : "7e95e5e9ff0a64f6ad8bca59083f8d6ba381b6ff",
-        "version" : "2.11.2"
+        "branch" : "case-paths-2",
+        "revision" : "7e231edbdbb7799ece171c4c93453f9c9ca530e9"
       }
     },
     {
@@ -294,8 +303,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-parsing",
       "state" : {
-        "revision" : "4ddf6648590ed9980355ca12a051feae97153532",
-        "version" : "0.16.0"
+        "branch" : "unlabeled-values",
+        "revision" : "0b238f230210721c2eb0a791302c2f475dedb504"
       }
     },
     {
@@ -366,8 +375,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-url-routing",
       "state" : {
-        "revision" : "e4be32147fdb64006583bcea94dba7375a16a67f",
-        "version" : "0.8.0"
+        "branch" : "unlabeled-values",
+        "revision" : "9161bd67814ee83cc04c10b091a9ffa454da82eb"
       }
     },
     {

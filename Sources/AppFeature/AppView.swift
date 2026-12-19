@@ -304,6 +304,7 @@ public struct AppReducer: Sendable {
 }
 
 extension AppReducer.Destination.State: Equatable, Sendable {}
+extension AppReducer.Destination.State.DebugSnapshot: Sendable {}
 
 public struct AppView: View {
   let store: StoreOf<AppReducer>
@@ -324,7 +325,11 @@ public struct AppView: View {
 
       case let .game(store):
         GameView(
-          content: CubeView(store: store, state: \.cubeScene, action: \.cubeScene),
+          content: CubeView(
+            store: store,
+            state: \.cubeScene,
+            action: CubeSceneView.ViewAction.to(gameAction:)
+          ),
           store: store
         )
         .transition(.game)

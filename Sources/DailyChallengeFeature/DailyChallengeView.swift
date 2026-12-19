@@ -210,6 +210,7 @@ public struct DailyChallengeReducer: Sendable {
 }
 
 extension DailyChallengeReducer.Destination.State: Equatable, Sendable {}
+extension DailyChallengeReducer.Destination.State.DebugSnapshot: Sendable {}
 
 extension AlertState where Action == DailyChallengeReducer.Destination.Alert {
   static func alreadyPlayed(nextStartsAt: Date) -> Self {

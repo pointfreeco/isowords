@@ -374,6 +374,7 @@ public struct Home: Sendable {
 }
 
 extension Home.Destination.State: Equatable, Sendable {}
+extension Home.Destination.State.DebugSnapshot: Sendable {}
 
 extension GameCenterClient {
   fileprivate func loadActiveMatches(
