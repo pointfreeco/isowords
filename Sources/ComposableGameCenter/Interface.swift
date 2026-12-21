@@ -12,7 +12,7 @@ public struct GameCenterClient: Sendable {
   public var turnBasedMatch: TurnBasedMatchClient
   public var turnBasedMatchmakerViewController: TurnBasedMatchmakerViewControllerClient
 
-  public struct NotificationBannerRequest: Equatable {
+  public struct NotificationBannerRequest: Equatable, Sendable {
     public var message: String?
     public var title: String?
 
@@ -111,7 +111,7 @@ public struct TurnBasedMatchClient: Sendable {
     }
   }
 
-  public struct EndTurnRequest: Equatable {
+  public struct EndTurnRequest: Equatable, Sendable {
     public var matchId: TurnBasedMatch.Id
     public var matchData: Data
     public var message: String

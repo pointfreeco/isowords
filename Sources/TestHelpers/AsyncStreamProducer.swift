@@ -1,14 +1,23 @@
-public final class AsyncStreamProducer<Element: Sendable> {
-  public private(set) var continuation = Continuation()
+import Foundation
+
+public final class AsyncStreamProducer<Element: Sendable>: @unchecked Sendable {
+  private let lock = NSLock()
+  private var continuations: [AsyncStream<Element>.Continuation] = []
 
   public init() {}
 
-  public var stream: AsyncStream<Element> {
-    AsyncStream { self.continuation.continuations.append($0) }
+  public var continuation: Continuation {
+    Continuation(continuations: lock.withLock { continuations })
   }
 
-  public struct Continuation {
-    fileprivate var continuations: [AsyncStream<Element>.Continuation] = []
+  public var stream: AsyncStream<Element> {
+    AsyncStream { continuation in
+      lock.withLock { continuations.append(continuation) }
+    }
+  }
+
+  public struct Continuation: Sendable {
+    fileprivate var continuations: [AsyncStream<Element>.Continuation]
 
     public func yield(_ value: Element) {
       for continuation in self.continuations {
